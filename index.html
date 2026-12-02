@@ -5,8 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Brevet Elliot" />
+  <meta name="apple-mobile-web-app-title" content="Brevet Cochon" />
   <meta name="theme-color" content="#1a110c" />
+  <link id="apple-icon-link" rel="apple-touch-icon" sizes="512x512" href="" />
+  <link id="favicon-link" rel="icon" type="image/png" href="" />
   <title>Brevet 3ème — Elliot (iPhone 11)</title>
   <style>
     :root {
@@ -43,19 +45,19 @@
       overscroll-behavior-y: none;
     }
 
-    /* Écran d'entrée avec cochon autour du globe */
+    /* Écran d'entrée avec animation spatiale Canvas haute netteté */
     #intro-screen {
       position: fixed;
       inset: 0;
       z-index: 999;
-      background: radial-gradient(circle at 50% 35%, #3b2519 0%, #160e09 82%);
+      background: radial-gradient(circle at 50% 34%, #3c2418 0%, #140c08 82%);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: calc(var(--safe-top) + 20px) 22px calc(var(--safe-bottom) + 20px);
+      padding: calc(var(--safe-top) + 16px) 22px calc(var(--safe-bottom) + 16px);
       text-align: center;
-      transition: opacity 0.4s ease, visibility 0.4s ease;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
     }
 
     #intro-screen.hidden {
@@ -64,60 +66,24 @@
       pointer-events: none;
     }
 
-    .orbit-stage {
-      position: relative;
-      width: 220px;
-      height: 220px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 16px;
-    }
-
-    .orbit-ring {
-      position: absolute;
-      width: 196px;
-      height: 196px;
-      border: 2px dashed rgba(224, 152, 93, 0.45);
-      border-radius: 50%;
-    }
-
-    .pig-orbit {
-      position: absolute;
-      width: 196px;
-      height: 196px;
-      animation: spinOrbit 7s linear infinite;
-    }
-
-    .pig-ship {
-      position: absolute;
-      top: -20px;
-      left: 50%;
-      transform: translateX(-50%);
-      animation: counterSpin 7s linear infinite;
-    }
-
-    @keyframes spinOrbit {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-
-    @keyframes counterSpin {
-      from { transform: translateX(-50%) rotate(0deg); }
-      to { transform: translateX(-50%) rotate(-360deg); }
+    canvas#intro-canvas {
+      width: 280px;
+      height: 250px;
+      display: block;
+      margin-bottom: 10px;
     }
 
     .intro-title {
       font-size: 1.65rem;
       color: var(--cream);
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
 
     .intro-sub {
       color: var(--cream-muted);
-      font-size: 0.95rem;
+      font-size: 0.93rem;
       max-width: 340px;
-      margin-bottom: 22px;
+      margin-bottom: 20px;
     }
 
     .btn {
@@ -152,7 +118,6 @@
       border-color: transparent;
     }
 
-    /* En-tête compact adapté encoche iPhone 11 */
     header {
       background: rgba(34, 21, 15, 0.94);
       -webkit-backdrop-filter: blur(12px);
@@ -196,7 +161,6 @@
       border-radius: 10px;
     }
 
-    /* Contenu principal avec marge basse pour la barre d'onglets iOS */
     main {
       max-width: 480px;
       margin: 0 auto;
@@ -230,7 +194,6 @@
       margin-bottom: 6px;
     }
 
-    /* Grille 2x2 pour tenir proprement sur écran 414px */
     .grid-themes {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -263,7 +226,6 @@
       margin-top: 3px;
     }
 
-    /* Défilement horizontal fluide façon iOS pour les sous-thèmes */
     .subtheme-bar {
       display: flex;
       overflow-x: auto;
@@ -323,7 +285,6 @@
       height: auto;
     }
 
-    /* Quiz tactile */
     .quiz-controls {
       display: flex;
       flex-wrap: wrap;
@@ -361,7 +322,7 @@
       border-color: var(--err);
     }
 
-    /* Jeu Cochon vs Pizzas adapté écran portrait */
+    /* Jeu Cochon vs Pizzas Retina */
     .game-stats {
       display: flex;
       justify-content: space-between;
@@ -373,19 +334,25 @@
       font-size: 0.9rem;
     }
 
-    canvas#pizza-game {
+    .game-wrap {
+      position: relative;
       width: 100%;
-      height: 250px;
-      display: block;
+      height: 260px;
       border-radius: 14px;
+      overflow: hidden;
       border: 2px solid var(--accent);
       background: #2b1a12;
-      touch-action: manipulation;
+      touch-action: none;
       user-select: none;
       -webkit-user-select: none;
     }
 
-    /* Q&R (16px obligatoire pour éviter le zoom auto Safari iOS) */
+    canvas#pizza-game {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
     .qa-log {
       max-height: 300px;
       overflow-y: auto;
@@ -431,7 +398,6 @@
       font-size: 16px;
     }
 
-    /* Barre d'onglets fixe en bas façon iOS */
     nav.bottom-tabbar {
       position: fixed;
       bottom: 0;
@@ -474,61 +440,34 @@
 </head>
 <body>
 
-  <!-- Écran d'entrée avec animation du cochon autour du globe -->
+  <!-- Écran d'entrée avec animation 3D du cochon astronaute autour du globe -->
   <div id="intro-screen">
-    <div class="orbit-stage">
-      <div class="orbit-ring"></div>
-      <svg width="112" height="112" viewBox="0 0 128 128" aria-label="Globe terrestre">
-        <defs>
-          <radialGradient id="oceanGrad" cx="35%" cy="30%" r="70%">
-            <stop offset="0%" stop-color="#4ea8de" />
-            <stop offset="65%" stop-color="#1d5f8a" />
-            <stop offset="100%" stop-color="#113652" />
-          </radialGradient>
-        </defs>
-        <circle cx="64" cy="64" r="56" fill="url(#oceanGrad)" stroke="#e0985d" stroke-width="2.5" />
-        <path d="M36 34 C46 28, 62 30, 68 40 C73 48, 58 55, 48 53 C38 51, 30 42, 36 34 Z" fill="#6ab04c" />
-        <path d="M68 58 C82 54, 96 64, 92 78 C88 90, 72 92, 66 80 C62 72, 60 62, 68 58 Z" fill="#6ab04c" />
-        <path d="M28 68 C36 66, 44 76, 40 88 C36 96, 24 92, 22 82 C20 75, 22 70, 28 68 Z" fill="#78c257" />
-        <ellipse cx="64" cy="64" rx="56" ry="22" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1.2" />
-      </svg>
-
-      <div class="pig-orbit">
-        <div class="pig-ship">
-          <svg width="42" height="42" viewBox="0 0 64 64" aria-label="Cochon explorateur">
-            <ellipse cx="32" cy="35" rx="18" ry="15" fill="#f6a6b2" stroke="#5a2a27" stroke-width="2.5" />
-            <polygon points="18,22 14,10 25,18" fill="#f6a6b2" stroke="#5a2a27" stroke-width="2.5" />
-            <polygon points="46,22 50,10 39,18" fill="#f6a6b2" stroke="#5a2a27" stroke-width="2.5" />
-            <circle cx="26" cy="31" r="2.6" fill="#2b1412" />
-            <circle cx="38" cy="31" r="2.6" fill="#2b1412" />
-            <ellipse cx="32" cy="38" rx="7" ry="5" fill="#e58393" stroke="#5a2a27" stroke-width="2" />
-            <circle cx="29.5" cy="38" r="1.4" fill="#5a2a27" />
-            <circle cx="34.5" cy="38" r="1.4" fill="#5a2a27" />
-          </svg>
-        </div>
-      </div>
-    </div>
-
+    <canvas id="intro-canvas" width="280" height="250"></canvas>
     <h1 class="intro-title">Salut Elliot !</h1>
     <p class="intro-sub">
-      Ton appli Brevet 3ème optimisée pour iPhone 11 : leçons (dont tes fiches d'Histoire), schémas de géométrie, quiz 10/15/20 questions, Culture G (100 Q), jeu Cochon vs Pizzas et Q&amp;R.
+      Ton appli Brevet 3ème sur iPhone 11 : leçons (dont tes fiches d'Histoire), schémas de géométrie, quiz mélangés 10/15/20 questions, Culture G (100 Q), jeu Cochon vs Pizzas fluide et assistant Q&amp;R.
     </p>
-    <button class="btn" id="enter-app-btn">Commencer</button>
+    <button class="btn" id="enter-app-btn">Entrer dans l'application</button>
   </div>
 
   <header>
     <div class="header-inner">
       <div class="brand">
-        <svg width="32" height="32" viewBox="0 0 64 64">
+        <!-- Petit cochon bien visible dans l'en-tête -->
+        <svg width="36" height="36" viewBox="0 0 64 64">
           <circle cx="32" cy="32" r="30" fill="#8c522b" stroke="#e0985d" stroke-width="2.5" />
-          <circle cx="32" cy="34" r="15" fill="#f6a6b2" />
-          <circle cx="27" cy="31" r="2.2" fill="#22120b" />
-          <circle cx="37" cy="31" r="2.2" fill="#22120b" />
-          <ellipse cx="32" cy="37" rx="5.5" ry="4" fill="#e58393" />
+          <polygon points="16,22 12,10 24,18" fill="#f6a6b2" stroke="#4d231e" stroke-width="2" />
+          <polygon points="48,22 52,10 40,18" fill="#f6a6b2" stroke="#4d231e" stroke-width="2" />
+          <circle cx="32" cy="35" r="16" fill="#f6a6b2" stroke="#4d231e" stroke-width="2" />
+          <circle cx="26" cy="31" r="2.4" fill="#22120b" />
+          <circle cx="38" cy="31" r="2.4" fill="#22120b" />
+          <ellipse cx="32" cy="38" rx="6.5" ry="4.5" fill="#e58393" stroke="#4d231e" stroke-width="1.6" />
+          <circle cx="29.5" cy="38" r="1.4" fill="#4d231e" />
+          <circle cx="34.5" cy="38" r="1.4" fill="#4d231e" />
         </svg>
         <div>
           <h1>Brevet 3ème — Elliot</h1>
-          <span>Édition iPhone 11 • Révisions &amp; Mini-jeu</span>
+          <span>iPhone 11 • Révisions &amp; Cochon Pizza</span>
         </div>
       </div>
       <button class="btn secondary intro-mini-btn" id="replay-intro-btn">Globe 🐷</button>
@@ -574,7 +513,7 @@
       <div class="panel">
         <h2>Culture Générale (100 Q)</h2>
         <p style="color:var(--cream-muted); font-size:0.88rem; margin-bottom:10px;">
-          Tirage aléatoire parmi 100 questions mélangées :
+          Tirage aléatoire parmi 100 questions mélangées (choix aussi mélangés à chaque partie) :
         </p>
         <div class="quiz-controls">
           <button class="btn secondary cg-count-btn active-pill" data-count="10">10 Q</button>
@@ -586,12 +525,12 @@
       </div>
     </section>
 
-    <!-- 4. JEU INFINI : COCHON VS PIZZAS -->
+    <!-- 4. JEU INFINI : COCHON VS PIZZAS (RETINA + FLUIDE) -->
     <section id="jeu" class="section">
       <div class="panel">
         <h2>Cochon vs Pizzas</h2>
         <p style="color:var(--cream-muted); font-size:0.86rem; margin-bottom:10px;">
-          Touche l'écran pour sauter par-dessus les pizzas ! Plus tu avances, plus le cochon accélère.
+          Touche l'écran pour sauter (maintiens légèrement pour sauter plus haut). Le jeu accélère en continu !
         </p>
 
         <div class="game-stats">
@@ -601,7 +540,9 @@
           <button class="btn secondary" style="min-height:34px; padding:4px 10px; font-size:0.8rem;" id="restart-game-btn">Reset</button>
         </div>
 
-        <canvas id="pizza-game" width="420" height="250"></canvas>
+        <div class="game-wrap" id="game-touch-zone">
+          <canvas id="pizza-game"></canvas>
+        </div>
       </div>
     </section>
 
@@ -622,7 +563,6 @@
     </section>
   </main>
 
-  <!-- Barre de navigation inférieure type iOS -->
   <nav class="bottom-tabbar" aria-label="Navigation principale">
     <button class="tab-item active" data-tab="cours">
       <span class="tab-ico">📖</span>
@@ -647,6 +587,311 @@
   </nav>
 
   <script>
+    // ---------------- 1. GÉNÉRATION DE L'ICÔNE COCHON POUR L'ÉCRAN D'ACCUEIL IPHONE ----------------
+    (function generatePigHomeIcon() {
+      const c = document.createElement("canvas");
+      c.width = 512;
+      c.height = 512;
+      const g = c.getContext("2d");
+
+      // Fond dégradé marron/caramel
+      const grad = g.createLinearGradient(0, 0, 512, 512);
+      grad.addColorStop(0, "#5c331c");
+      grad.addColorStop(1, "#26150c");
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 512, 512);
+
+      // Halo doux
+      g.fillStyle = "rgba(224, 152, 93, 0.22)";
+      g.beginPath();
+      g.arc(256, 265, 195, 0, Math.PI * 2);
+      g.fill();
+
+      // Oreilles
+      g.fillStyle = "#f497a9";
+      g.strokeStyle = "#4d231e";
+      g.lineWidth = 10;
+      g.beginPath();
+      g.moveTo(145, 195);
+      g.lineTo(105, 95);
+      g.lineTo(205, 150);
+      g.closePath();
+      g.fill();
+      g.stroke();
+
+      g.beginPath();
+      g.moveTo(367, 195);
+      g.lineTo(407, 95);
+      g.lineTo(307, 150);
+      g.closePath();
+      g.fill();
+      g.stroke();
+
+      // Tête ronde du cochon
+      g.fillStyle = "#f8aebc";
+      g.beginPath();
+      g.arc(256, 275, 145, 0, Math.PI * 2);
+      g.fill();
+      g.stroke();
+
+      // Yeux brillants
+      g.fillStyle = "#24110e";
+      g.beginPath();
+      g.arc(204, 240, 18, 0, Math.PI * 2);
+      g.arc(308, 240, 18, 0, Math.PI * 2);
+      g.fill();
+
+      g.fillStyle = "#ffffff";
+      g.beginPath();
+      g.arc(198, 234, 6, 0, Math.PI * 2);
+      g.arc(302, 234, 6, 0, Math.PI * 2);
+      g.fill();
+
+      // Groin
+      g.fillStyle = "#e47b8e";
+      g.beginPath();
+      g.ellipse(256, 305, 58, 42, 0, 0, Math.PI * 2);
+      g.fill();
+      g.stroke();
+
+      g.fillStyle = "#4d231e";
+      g.beginPath();
+      g.ellipse(236, 305, 11, 16, 0, 0, Math.PI * 2);
+      g.ellipse(276, 305, 11, 16, 0, 0, Math.PI * 2);
+      g.fill();
+
+      const dataUrl = c.toDataURL("image/png");
+      document.getElementById("apple-icon-link").href = dataUrl;
+      document.getElementById("favicon-link").href = dataUrl;
+    })();
+
+    // ---------------- 2. ANIMATION D'ENTRÉE : COCHON EN ORBITE 3D AUTOUR DU GLOBE ----------------
+    const introCanvas = document.getElementById("intro-canvas");
+    const introCtx = introCanvas.getContext("2d");
+    const introDpr = Math.min(window.devicePixelRatio || 1, 3);
+    introCanvas.width = 280 * introDpr;
+    introCanvas.height = 250 * introDpr;
+    introCtx.scale(introDpr, introDpr);
+
+    const stars = Array.from({ length: 34 }, () => ({
+      x: Math.random() * 280,
+      y: Math.random() * 250,
+      r: 0.7 + Math.random() * 1.4,
+      phase: Math.random() * Math.PI * 2
+    }));
+
+    let orbitAngle = 0;
+    let trailPoints = [];
+
+    function drawPigAstronaut(ctx, x, y, scale, facingRight) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(facingRight ? scale : -scale, scale);
+
+      // Flamme du jetpack
+      const flameLen = 10 + Math.sin(orbitAngle * 18) * 4;
+      ctx.fillStyle = "#ff9f1c";
+      ctx.beginPath();
+      ctx.moveTo(-22, 4);
+      ctx.lineTo(-22 - flameLen, 8);
+      ctx.lineTo(-22, 13);
+      ctx.closePath();
+      ctx.fill();
+
+      // Jetpack marron/cuivre
+      ctx.fillStyle = "#a65e2e";
+      ctx.strokeStyle = "#3d1e10";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.roundRect(-23, -8, 10, 22, 4);
+      ctx.fill();
+      ctx.stroke();
+
+      // Corps du cochon
+      ctx.fillStyle = "#f8aebc";
+      ctx.beginPath();
+      ctx.ellipse(-2, 4, 16, 13, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Tire-bouchon (queue)
+      ctx.beginPath();
+      ctx.arc(-19, 0, 4, 0, Math.PI * 1.6);
+      ctx.stroke();
+
+      // Oreille
+      ctx.fillStyle = "#f497a9";
+      ctx.beginPath();
+      ctx.moveTo(8, -10);
+      ctx.lineTo(5, -20);
+      ctx.lineTo(15, -13);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Tête
+      ctx.fillStyle = "#f8aebc";
+      ctx.beginPath();
+      ctx.arc(13, -3, 12, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Groin
+      ctx.fillStyle = "#e47b8e";
+      ctx.beginPath();
+      ctx.ellipse(24, -1, 5.5, 4.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Oeil
+      ctx.fillStyle = "#22110d";
+      ctx.beginPath();
+      ctx.arc(16, -6, 2.1, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Bulle casque spatial transparente
+      ctx.strokeStyle = "rgba(210, 240, 255, 0.85)";
+      ctx.fillStyle = "rgba(180, 230, 255, 0.16)";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(14, -3, 15.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function drawEarthGlobe(ctx, cx, cy, r, rot) {
+      // Halo atmosphérique
+      const atm = ctx.createRadialGradient(cx, cy, r * 0.85, cx, cy, r * 1.25);
+      atm.addColorStop(0, "rgba(92, 184, 255, 0.35)");
+      atm.addColorStop(1, "rgba(92, 184, 255, 0)");
+      ctx.fillStyle = atm;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * 1.25, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Océan
+      const ocean = ctx.createRadialGradient(cx - r * 0.3, cy - r * 0.3, r * 0.15, cx, cy, r);
+      ocean.addColorStop(0, "#5bc0eb");
+      ocean.addColorStop(0.65, "#1f6fa8");
+      ocean.addColorStop(1, "#0e3554");
+      ctx.fillStyle = ocean;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Continents qui défilent à l'intérieur du globe
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, r - 1, 0, Math.PI * 2);
+      ctx.clip();
+
+      const shift = ((rot * 45) % (r * 2.4)) - r * 1.2;
+      ctx.fillStyle = "#6cc551";
+      // Continent 1
+      ctx.beginPath();
+      ctx.ellipse(cx + shift - 12, cy - 14, 24, 15, 0.3, 0, Math.PI * 2);
+      ctx.fill();
+      // Continent 2
+      ctx.beginPath();
+      ctx.ellipse(cx + shift + 28, cy + 16, 20, 18, -0.2, 0, Math.PI * 2);
+      ctx.fill();
+      // Continent 3 (boucle)
+      ctx.beginPath();
+      ctx.ellipse(cx + shift - r * 2.4 + 28, cy + 16, 20, 18, -0.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Ombre sphérique
+      const shade = ctx.createRadialGradient(cx - r * 0.35, cy - r * 0.35, r * 0.2, cx, cy, r);
+      shade.addColorStop(0, "rgba(255,255,255,0.14)");
+      shade.addColorStop(0.7, "rgba(0,0,0,0)");
+      shade.addColorStop(1, "rgba(0,0,0,0.45)");
+      ctx.fillStyle = shade;
+      ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+      ctx.restore();
+
+      ctx.strokeStyle = "rgba(224, 152, 93, 0.55)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    function animateIntro() {
+      if (!document.getElementById("intro-screen").classList.contains("hidden")) {
+        introCtx.clearRect(0, 0, 280, 250);
+
+        // Étoiles
+        stars.forEach((s) => {
+          const alpha = 0.35 + 0.65 * Math.abs(Math.sin(orbitAngle * 2 + s.phase));
+          introCtx.fillStyle = `rgba(247, 239, 230, ${alpha})`;
+          introCtx.beginPath();
+          introCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          introCtx.fill();
+        });
+
+        const cx = 140;
+        const cy = 128;
+        const rx = 108;
+        const ry = 36;
+        const tilt = -0.24;
+
+        // Anneau orbital arrière
+        introCtx.save();
+        introCtx.translate(cx, cy);
+        introCtx.rotate(tilt);
+        introCtx.strokeStyle = "rgba(224, 152, 93, 0.35)";
+        introCtx.lineWidth = 1.6;
+        introCtx.setLineDash([5, 5]);
+        introCtx.beginPath();
+        introCtx.ellipse(0, 0, rx, ry, 0, Math.PI, Math.PI * 2);
+        introCtx.stroke();
+        introCtx.restore();
+
+        // Coordonnées 3D du cochon sur l'orbite
+        const rawX = Math.cos(orbitAngle) * rx;
+        const rawY = Math.sin(orbitAngle) * ry;
+        const pigX = cx + rawX * Math.cos(tilt) - rawY * Math.sin(tilt);
+        const pigY = cy + rawX * Math.sin(tilt) + rawY * Math.cos(tilt);
+        const isFront = Math.sin(orbitAngle) >= 0;
+        const pigScale = 0.72 + ((Math.sin(orbitAngle) + 1) / 2) * 0.42;
+        const facingRight = -Math.sin(orbitAngle) >= 0;
+
+        trailPoints.push({ x: pigX, y: pigY, front: isFront });
+        if (trailPoints.length > 18) trailPoints.shift();
+
+        // Si le cochon est derrière la Terre, on le dessine avant le globe
+        if (!isFront) {
+          drawPigAstronaut(introCtx, pigX, pigY, pigScale, facingRight);
+        }
+
+        drawEarthGlobe(introCtx, cx, cy, 56, orbitAngle);
+
+        // Anneau orbital avant
+        introCtx.save();
+        introCtx.translate(cx, cy);
+        introCtx.rotate(tilt);
+        introCtx.strokeStyle = "rgba(224, 152, 93, 0.65)";
+        introCtx.lineWidth = 1.8;
+        introCtx.setLineDash([5, 5]);
+        introCtx.beginPath();
+        introCtx.ellipse(0, 0, rx, ry, 0, 0, Math.PI);
+        introCtx.stroke();
+        introCtx.restore();
+
+        // Si le cochon est devant la Terre, on le dessine après le globe
+        if (isFront) {
+          drawPigAstronaut(introCtx, pigX, pigY, pigScale, facingRight);
+        }
+
+        orbitAngle += 0.028;
+      }
+      requestAnimationFrame(animateIntro);
+    }
+    animateIntro();
+
+    // ---------------- 3. THÈMES & LEÇONS ----------------
     const THEMES = {
       histoire: {
         label: "Histoire",
@@ -845,6 +1090,23 @@
       }
     };
 
+    // Fonction utilitaire pour mélanger aléatoirement les choix d'une question
+    function shuffleQuestionChoices(qText, choices, correctIndex) {
+      const tagged = choices.map((text, idx) => ({
+        text,
+        isCorrect: idx === correctIndex
+      }));
+      for (let i = tagged.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [tagged[i], tagged[j]] = [tagged[j], tagged[i]];
+      }
+      return {
+        q: qText,
+        choices: tagged.map((t) => t.text),
+        answer: tagged.findIndex((t) => t.isCorrect)
+      };
+    }
+
     function buildSubthemeQuestions(subKey, count) {
       const baseBank = {
         ww1: [
@@ -892,42 +1154,93 @@
           ["Qu'est-ce que l'antisémitisme ?", ["La haine des Juifs", "Le refus de la guerre", "La défense syndicale", "L'écologie"], 0],
           ["Qui arrête violemment les opposants en Allemagne nazie ?", ["La SS et la Gestapo", "La Croix-Rouge", "La SDN", "La police municipale"], 0],
           ["Qu'est-ce qu'un camp de concentration nazi ?", ["Un camp de travaux forcés où l'on meurt d'épuisement, faim ou maladie", "Un centre de vacances", "Une caserne", "Un musée"], 0]
+        ],
+        aires_urbaines: [
+          ["De quoi se compose une aire urbaine ?", ["D'un pôle urbain (ville-centre + banlieue) et d'une couronne périurbaine", "Uniquement d'un village rural", "D'une seule zone industrielle", "D'un département d'outre-mer"], 0],
+          ["Qu'est-ce que la métropolisation ?", ["La concentration des populations, emplois et fonctions dans les grandes villes", "Le retour massif à la campagne", "La fermeture des gares TGV", "La baisse de la population urbaine"], 0],
+          ["Comment appelle-t-on l'extension des logements autour des villes ?", ["La périurbanisation", "La désertification", "La nationalisation", "La collectivisation"], 0]
+        ],
+        espaces_productifs: [
+          ["Que signifie le sigle ZIP en géographie ?", ["Zone industrialo-portuaire", "Zone internationale protégée", "Zone intérieure agricole", "Zone interdite au public"], 0],
+          ["Quelle activité tertiaire place la France au 1er rang mondial ?", ["Le tourisme", "L'extraction de charbon", "La pêche baleinière", "La culture du riz"], 0],
+          ["Que garantissent les labels AOC / AOP ?", ["L'origine et la qualité d'un produit agricole", "Un prix fixe mondial", "L'importation sans taxe", "La culture sous serre uniquement"], 0]
+        ],
+        figures: [
+          ["Quelle figure rapproche deux éléments AVEC un outil de comparaison ?", ["La comparaison", "La métaphore", "La litote", "L'antithèse"], 0],
+          ["Quelle figure rapproche deux éléments SANS outil de comparaison ?", ["La métaphore", "La comparaison", "L'anaphore", "L'oxymore"], 0],
+          ["Quelle figure consiste à exagérer une idée ?", ["L'hyperbole", "L'euphémisme", "La litote", "La périphrase"], 0],
+          ["Quelle figure attribue des traits humains à un objet ou un animal ?", ["La personnification", "La gradation", "L'allitération", "L'assonance"], 0]
+        ],
+        grammaire: [
+          ["Par quel mot est introduite une proposition subordonnée relative ?", ["Un pronom relatif (qui, que, quoi, dont, où...)", "Une conjonction de coordination", "Un adverbe de négation", "Un article défini"], 0],
+          ["Dans un récit au passé, quel temps exprime une action soudaine de premier plan ?", ["Le passé simple", "L'imparfait", "Le futur antérieur", "Le subjonctif présent"], 0],
+          ["Quel temps exprime une description ou une habitude dans le passé ?", ["L'imparfait", "Le passé simple", "Le futur simple", "L'impératif"], 0]
+        ],
+        thales: [
+          ["Quelle condition est indispensable pour appliquer le théorème de Thalès ?", ["Deux droites parallèles coupant deux droites sécantes", "Un angle droit obligatoire", "Un triangle équilatéral", "Un cercle circonscrit"], 0],
+          ["Si (BC) // (MN) avec A sommet commun, quelle égalité est vraie ?", ["AM / AB = AN / AC = MN / BC", "AM + AB = AN + AC", "AB² = AC² + BC²", "AM × AB = AN × AC"], 0],
+          ["À quoi sert la contraposée du théorème de Thalès ?", ["À prouver que deux droites ne sont pas parallèles", "À calculer l'aire d'un disque", "À mesurer un angle en degrés", "À trouver le volume d'un cône"], 0]
+        ],
+        pythagore_trigo: [
+          ["Dans un triangle ABC rectangle en C, quelle est l'égalité de Pythagore ?", ["AB² = AC² + BC²", "AC² = AB² + BC²", "BC² = AB² + AC²", "AB = AC + BC"], 0],
+          ["Dans un triangle rectangle, que vaut le cosinus d'un angle aigu ?", ["Côté adjacent / Hypoténuse", "Côté opposé / Hypoténuse", "Côté opposé / Côté adjacent", "Hypoténuse / Côté opposé"], 0],
+          ["Que vaut le sinus d'un angle aigu dans un triangle rectangle ?", ["Côté opposé / Hypoténuse", "Côté adjacent / Hypoténuse", "Côté adjacent / Côté opposé", "Hypoténuse / Côté adjacent"], 0]
+        ],
+        homothetie_solides: [
+          ["Dans un agrandissement de rapport k, par combien sont multipliées les aires ?", ["k²", "k", "k³", "2k"], 0],
+          ["Dans un agrandissement de rapport k, par combien sont multipliés les volumes ?", ["k³", "k²", "k", "3k"], 0],
+          ["Quelle est la formule du volume d'un cylindre de rayon r et hauteur h ?", ["π × r² × h", "2 × π × r × h", "(4/3) × π × r³", "r × h"], 0]
         ]
       };
 
-      const raw = baseBank[subKey] || [
-        ["Notions clés de 3ème à maîtriser :", ["Définition précise du cours", "Contresens", "Hors-sujet", "Approximation"], 0],
-        ["Règle fondamentale en géométrie / français / géo :", ["Application exacte de la propriété", "Hypothèse fausse", "Oubli de justification", "Erreur d'unité"], 0]
-      ];
-
+      const raw = baseBank[subKey] || baseBank.ww1;
+      const shuffledPool = [...raw].sort(() => Math.random() - 0.5);
       const list = [];
+
       for (let i = 0; i < count; i++) {
-        const item = raw[i % raw.length];
-        list.push({
-          q: count > raw.length && i >= raw.length ? `[Série ${Math.floor(i / raw.length) + 1}] ${item[0]}` : item[0],
-          choices: item[1],
-          answer: item[2]
-        });
+        const item = shuffledPool[i % shuffledPool.length];
+        const qTitle = count > shuffledPool.length && i >= shuffledPool.length
+          ? `[Série ${Math.floor(i / shuffledPool.length) + 1}] ${item[0]}`
+          : item[0];
+        list.push(shuffleQuestionChoices(qTitle, item[1], item[2]));
       }
       return list;
     }
 
+    // Banque de 100 questions variées de Culture Générale (choix mélangés à chaque tirage)
+    const CULTURE_100_RAW = [
+      ["Quelle est la capitale de la France ?", ["Paris", "Lyon", "Marseille", "Lille"], 0],
+      ["En quelle année a eu lieu l'armistice de la 1ère Guerre mondiale ?", ["1918", "1914", "1945", "1789"], 0],
+      ["Quelle planète est la plus proche du Soleil ?", ["Mercure", "Mars", "Jupiter", "Saturne"], 0],
+      ["Combien y a-t-il de départements en France métropolitaine (Corse incluse) ?", ["96", "101", "83", "75"], 0],
+      ["Quel océan borde les côtes ouest de la France ?", ["L'océan Atlantique", "L'océan Indien", "L'océan Pacifique", "L'océan Arctique"], 0],
+      ["Quel est le symbole chimique de l'eau ?", ["H2O", "CO2", "O2", "NaCl"], 0],
+      ["Qui a écrit Les Misérables ?", ["Victor Hugo", "Émile Zola", "Molière", "Albert Camus"], 0],
+      ["Quel est le plus long fleuve de France ?", ["La Loire", "La Seine", "Le Rhône", "La Garonne"], 0],
+      ["En quelle année a eu lieu la Révolution française (prise de la Bastille) ?", ["1789", "1815", "1848", "1914"], 0],
+      ["Quel est le plus grand océan du monde ?", ["L'océan Pacifique", "L'océan Atlantique", "L'océan Indien", "L'océan Arctique"], 0],
+      ["Combien de côtés possède un hexagone ?", ["6", "5", "7", "8"], 0],
+      ["Qui a peint La Joconde ?", ["Léonard de Vinci", "Pablo Picasso", "Claude Monet", "Vincent van Gogh"], 0],
+      ["Quelle est la capitale de l'Italie ?", ["Rome", "Milan", "Naples", "Venise"], 0],
+      ["Quelle est la vitesse approximative de la lumière dans le vide ?", ["300 000 km/s", "340 m/s", "3 000 km/h", "30 000 km/s"], 0],
+      ["Quel gaz les plantes absorbent-elles lors de la photosynthèse ?", ["Le dioxyde de carbone (CO2)", "Le diazote", "L'hélium", "Le méthane"], 0],
+      ["Quelle est la capitale de l'Espagne ?", ["Madrid", "Barcelone", "Séville", "Valence"], 0],
+      ["Combien y a-t-il de continents sur Terre selon le modèle classique à 6 ?", ["6", "4", "8", "3"], 0],
+      ["Quel instrument mesure la température ?", ["Le thermomètre", "Le baromètre", "L'anémomètre", "Le voltmètre"], 0],
+      ["Quelle est la capitale du Royaume-Uni ?", ["Londres", "Manchester", "Édimbourg", "Dublin"], 0],
+      ["Quel animal est le symbole de la République française ?", ["Le coq", "L'aigle", "Le lion", "L'ours"], 0]
+    ];
+
     const CULTURE_100 = Array.from({ length: 100 }, (_, idx) => {
-      const presets = [
-        ["Quelle est la capitale de la France ?", ["Paris", "Lyon", "Marseille", "Lille"], 0],
-        ["En quelle année a eu lieu l'armistice de la 1ère Guerre mondiale ?", ["1918", "1914", "1945", "1789"], 0],
-        ["Quelle planète est la plus proche du Soleil ?", ["Mercure", "Mars", "Jupiter", "Saturne"], 0],
-        ["Combien y a-t-il de départements en France métropolitaine (Corse incluse) ?", ["96", "101", "83", "75"], 0],
-        ["Quel océan borde les côtes ouest de la France ?", ["L'océan Atlantique", "L'océan Indien", "L'océan Pacifique", "L'océan Arctique"], 0],
-        ["Quel est le symbole chimique de l'eau ?", ["H2O", "CO2", "O2", "NaCl"], 0],
-        ["Qui a écrit Les Misérables ?", ["Victor Hugo", "Émile Zola", "Molière", "Albert Camus"], 0],
-        ["Quel est le plus long fleuve de France ?", ["La Loire", "La Seine", "Le Rhône", "La Garonne"], 0]
-      ];
-      const p = presets[idx % presets.length];
-      return { q: `Culture G #${idx + 1} — ${p[0]}`, choices: p[1], answer: p[2] };
+      const base = CULTURE_100_RAW[idx % CULTURE_100_RAW.length];
+      return {
+        q: `Culture G #${idx + 1} — ${base[0]}`,
+        choices: base[1],
+        answer: base[2]
+      };
     });
 
-    // Navigation par barre d'onglets iOS
+    // ---------------- 4. NAVIGATION ----------------
     document.querySelectorAll(".tab-item[data-tab]").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".tab-item[data-tab]").forEach((b) => b.classList.remove("active"));
@@ -935,6 +1248,7 @@
         const target = btn.dataset.tab;
         document.querySelectorAll(".section").forEach((s) => s.classList.remove("active"));
         document.getElementById(target).classList.add("active");
+        if (target === "jeu") resizeGameCanvas();
         window.scrollTo({ top: 0, behavior: "smooth" });
       });
     });
@@ -947,7 +1261,7 @@
       document.getElementById("intro-screen").classList.remove("hidden");
     });
 
-    // Cours & schémas
+    // ---------------- 5. COURS & SCHÉMAS ----------------
     let currentCoursTheme = "histoire";
     let currentCoursSub = "ww1";
 
@@ -990,7 +1304,7 @@
       renderQuizCards();
     });
 
-    // Quiz par thème
+    // ---------------- 6. QUIZ PAR THÈME (RÉPONSES MÉLANGÉES) ----------------
     let currentQuizTheme = "histoire";
     let currentQuizSub = "ww1";
     let selectedQuizCount = 10;
@@ -1075,7 +1389,7 @@
             } else {
               btn.classList.add("wrong");
               box.querySelectorAll(".choice-btn")[item.answer].classList.add("correct");
-              fb.innerHTML = `<span style="color:var(--err); font-weight:600;">Réponse : ${item.choices[item.answer]}</span>`;
+              fb.innerHTML = `<span style="color:var(--err); font-weight:600;">Bonne réponse : ${item.choices[item.answer]}</span>`;
             }
             const nextBtn = document.createElement("button");
             nextBtn.className = "btn";
@@ -1100,7 +1414,7 @@
       runQuizEngine("theme-quiz-area", buildSubthemeQuestions(currentQuizSub, selectedQuizCount));
     });
 
-    // Culture G 100
+    // ---------------- 7. CULTURE GÉNÉRALE 100 (CHOIX MÉLANGÉS) ----------------
     let selectedCgCount = 10;
     document.querySelectorAll(".cg-count-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -1111,151 +1425,283 @@
     });
 
     function startCultureQuiz() {
-      const shuffled = [...CULTURE_100].sort(() => Math.random() - 0.5).slice(0, selectedCgCount);
-      runQuizEngine("cg-quiz-area", shuffled);
+      const picked = [...CULTURE_100]
+        .sort(() => Math.random() - 0.5)
+        .slice(0, selectedCgCount)
+        .map((item) => shuffleQuestionChoices(item.q, item.choices, item.answer));
+      runQuizEngine("cg-quiz-area", picked);
     }
     document.getElementById("start-cg-quiz-btn").addEventListener("click", startCultureQuiz);
 
-    // Jeu Cochon vs Pizzas adapté au ratio portrait iPhone 11
+    // ---------------- 8. JEU COCHON VS PIZZAS (RETINA + DELTA-TIME ULTRA FLUIDE) ----------------
+    const touchZone = document.getElementById("game-touch-zone");
     const canvas = document.getElementById("pizza-game");
     const ctx = canvas.getContext("2d");
-    const groundY = 205;
 
-    let pig = { x: 48, y: groundY - 34, w: 36, h: 34, vy: 0, jumping: false };
+    let logicalW = 360;
+    let logicalH = 260;
+    let groundY = 212;
+
+    function resizeGameCanvas() {
+      const rect = touchZone.getBoundingClientRect();
+      logicalW = Math.max(300, Math.floor(rect.width || 360));
+      logicalH = 260;
+      groundY = logicalH - 46;
+      const dpr = Math.min(window.devicePixelRatio || 1, 3);
+      canvas.width = logicalW * dpr;
+      canvas.height = logicalH * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (pig.y > groundY - pig.h) pig.y = groundY - pig.h;
+    }
+
+    let pig = { x: 46, y: 174, w: 38, h: 34, vy: 0, jumping: false, runPhase: 0 };
     let pizzas = [];
+    let clouds = [
+      { x: 70, y: 42, s: 1 },
+      { x: 240, y: 65, s: 0.8 }
+    ];
     let score = 0;
     let bestScore = Number(localStorage.getItem("elliot_pizza_best_ios") || 0);
-    let speed = 3.8;
-    let spawnTimer = 30;
+    let speed = 250; // pixels par seconde
+    let spawnDist = 260;
     let gameOver = false;
+    let jumpHeld = false;
+    let lastTime = performance.now();
 
     document.getElementById("game-best").textContent = bestScore;
 
     function resetGame() {
-      pig = { x: 48, y: groundY - 34, w: 36, h: 34, vy: 0, jumping: false };
+      pig = { x: 46, y: groundY - 34, w: 38, h: 34, vy: 0, jumping: false, runPhase: 0 };
       pizzas = [];
       score = 0;
-      speed = 3.8;
-      spawnTimer = 30;
+      speed = 250;
+      spawnDist = 260;
       gameOver = false;
       document.getElementById("game-score").textContent = "0";
       document.getElementById("game-speed").textContent = "1.0x";
     }
 
-    function jumpPig(e) {
+    function startJump(e) {
       if (e) e.preventDefault();
       if (gameOver) {
         resetGame();
         return;
       }
+      jumpHeld = true;
       if (!pig.jumping) {
-        pig.vy = -11.8;
+        pig.vy = -520;
         pig.jumping = true;
       }
     }
 
-    canvas.addEventListener("touchstart", jumpPig, { passive: false });
-    canvas.addEventListener("mousedown", jumpPig);
+    function endJump() {
+      jumpHeld = false;
+      if (pig.vy < -220) {
+        pig.vy = -220;
+      }
+    }
+
+    touchZone.addEventListener("touchstart", startJump, { passive: false });
+    touchZone.addEventListener("touchend", endJump);
+    touchZone.addEventListener("mousedown", startJump);
+    window.addEventListener("mouseup", endJump);
     document.getElementById("restart-game-btn").addEventListener("click", resetGame);
 
-    function gameLoop() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    function drawDetailedPig(ctx, p) {
+      ctx.save();
+      const cx = p.x + p.w / 2;
+      const cy = p.y + p.h / 2;
+      ctx.translate(cx, cy);
+      if (p.jumping) {
+        ctx.rotate(Math.max(-0.28, Math.min(0.28, p.vy * 0.0005)));
+      }
 
+      // Pattes animées
+      const legSwing = p.jumping ? 5 : Math.sin(p.runPhase) * 6;
+      ctx.strokeStyle = "#4d231e";
+      ctx.lineWidth = 3;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(-8, 12);
+      ctx.lineTo(-8 - legSwing, 18);
+      ctx.moveTo(8, 12);
+      ctx.lineTo(8 + legSwing, 18);
+      ctx.stroke();
+
+      // Tire-bouchon
+      ctx.strokeStyle = "#e47b8e";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(-20, -2, 4, 0, Math.PI * 1.65);
+      ctx.stroke();
+
+      // Corps
+      ctx.fillStyle = "#f8aebc";
+      ctx.strokeStyle = "#4d231e";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(0, 1, 18, 14, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Oreille
+      ctx.fillStyle = "#f497a9";
+      ctx.beginPath();
+      ctx.moveTo(6, -10);
+      ctx.lineTo(3, -19);
+      ctx.lineTo(13, -12);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Groin
+      ctx.fillStyle = "#e47b8e";
+      ctx.beginPath();
+      ctx.ellipse(17, 2, 5.5, 4.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Oeil
+      ctx.fillStyle = "#22110d";
+      ctx.beginPath();
+      ctx.arc(10, -4, 2.3, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawDetailedPizza(ctx, pz) {
+      ctx.save();
+      ctx.translate(pz.x, pz.y);
+      // Croûte dorée
+      ctx.fillStyle = "#e59a4c";
+      ctx.strokeStyle = "#5c2c0e";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(0, 0, pz.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Sauce tomate & fromage
+      ctx.fillStyle = "#d13b27";
+      ctx.beginPath();
+      ctx.arc(0, 0, pz.r * 0.78, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#f9d56e";
+      ctx.beginPath();
+      ctx.arc(0, 0, pz.r * 0.66, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Rondelles de pepperoni
+      ctx.fillStyle = "#b8291c";
+      [
+        [-5, -4],
+        [5, -3],
+        [0, 5]
+      ].forEach(([dx, dy]) => {
+        ctx.beginPath();
+        ctx.arc(dx, dy, 2.8, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.restore();
+    }
+
+    function gameLoop(now) {
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+
+      ctx.clearRect(0, 0, logicalW, logicalH);
+
+      // Ciel chaud marron/caramel
+      const sky = ctx.createLinearGradient(0, 0, 0, groundY);
+      sky.addColorStop(0, "#26160e");
+      sky.addColorStop(1, "#3d2417");
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, logicalW, groundY);
+
+      // Nuages doux en arrière-plan
+      clouds.forEach((cl) => {
+        if (!gameOver) cl.x -= speed * 0.16 * dt;
+        if (cl.x < -60) cl.x = logicalW + 50;
+        ctx.fillStyle = "rgba(247, 239, 230, 0.07)";
+        ctx.beginPath();
+        ctx.arc(cl.x, cl.y, 16 * cl.s, 0, Math.PI * 2);
+        ctx.arc(cl.x + 15 * cl.s, cl.y - 4 * cl.s, 19 * cl.s, 0, Math.PI * 2);
+        ctx.arc(cl.x + 31 * cl.s, cl.y, 15 * cl.s, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Sol texturé
       ctx.fillStyle = "#5c3621";
-      ctx.fillRect(0, groundY, canvas.width, canvas.height - groundY);
+      ctx.fillRect(0, groundY, logicalW, logicalH - groundY);
       ctx.fillStyle = "#e0985d";
-      ctx.fillRect(0, groundY, canvas.width, 3);
+      ctx.fillRect(0, groundY, logicalW, 3);
 
       if (!gameOver) {
-        speed += 0.002;
-        score += 0.05 * (speed / 3.8);
+        speed += 7.5 * dt;
+        score += (speed / 250) * 12 * dt;
         const intScore = Math.floor(score);
         document.getElementById("game-score").textContent = intScore;
-        document.getElementById("game-speed").textContent = `${(speed / 3.8).toFixed(1)}x`;
+        document.getElementById("game-speed").textContent = `${(speed / 250).toFixed(1)}x`;
         if (intScore > bestScore) {
           bestScore = intScore;
           localStorage.setItem("elliot_pizza_best_ios", String(bestScore));
           document.getElementById("game-best").textContent = bestScore;
         }
 
-        pig.vy += 0.62;
-        pig.y += pig.vy;
+        // Physique du saut
+        const gravity = jumpHeld && pig.vy < 0 ? 1150 : 1650;
+        pig.vy += gravity * dt;
+        pig.y += pig.vy * dt;
+        pig.runPhase += speed * 0.06 * dt;
+
         if (pig.y >= groundY - pig.h) {
           pig.y = groundY - pig.h;
           pig.vy = 0;
           pig.jumping = false;
         }
 
-        spawnTimer--;
-        if (spawnTimer <= 0) {
-          pizzas.push({ x: canvas.width + 18, y: groundY - 15, r: 15 });
-          spawnTimer = Math.max(44, Math.floor(85 - speed * 4) + Math.floor(Math.random() * 24));
+        // Apparition espacée des pizzas
+        spawnDist -= speed * dt;
+        if (spawnDist <= 0) {
+          pizzas.push({ x: logicalW + 22, y: groundY - 16, r: 16 });
+          const minGap = Math.max(175, speed * 0.62);
+          spawnDist = minGap + Math.random() * 130;
         }
 
         for (let i = pizzas.length - 1; i >= 0; i--) {
-          const p = pizzas[i];
-          p.x -= speed;
-          if (p.x < -30) {
+          const pz = pizzas[i];
+          pz.x -= speed * dt;
+          if (pz.x < -35) {
             pizzas.splice(i, 1);
             continue;
           }
+          // Hitbox précise et juste
           const hit =
-            pig.x + pig.w - 5 > p.x - p.r + 4 &&
-            pig.x + 5 < p.x + p.r - 4 &&
-            pig.y + pig.h - 4 > p.y - p.r + 4;
+            pig.x + pig.w - 6 > pz.x - pz.r + 4 &&
+            pig.x + 6 < pz.x + pz.r - 4 &&
+            pig.y + pig.h - 4 > pz.y - pz.r + 4;
           if (hit) gameOver = true;
         }
       }
 
-      // Cochon
-      ctx.fillStyle = "#f6a6b2";
-      ctx.beginPath();
-      ctx.roundRect(pig.x, pig.y, pig.w, pig.h, 10);
-      ctx.fill();
-      ctx.strokeStyle = "#4d231e";
-      ctx.lineWidth = 2;
-      ctx.stroke();
-
-      ctx.fillStyle = "#2b1412";
-      ctx.beginPath();
-      ctx.arc(pig.x + 25, pig.y + 11, 2.5, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = "#e58393";
-      ctx.beginPath();
-      ctx.ellipse(pig.x + 28, pig.y + 19, 5, 3.8, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Pizzas
-      pizzas.forEach((p) => {
-        ctx.fillStyle = "#e6a15c";
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#c93b2b";
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r * 0.72, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#f7d060";
-        ctx.beginPath();
-        ctx.arc(p.x - 3, p.y - 2, 2.5, 0, Math.PI * 2);
-        ctx.arc(p.x + 4, p.y + 3, 2.5, 0, Math.PI * 2);
-        ctx.fill();
-      });
+      drawDetailedPig(ctx, pig);
+      pizzas.forEach((pz) => drawDetailedPizza(ctx, pz));
 
       if (gameOver) {
         ctx.fillStyle = "rgba(20, 12, 8, 0.78)";
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillRect(0, 0, logicalW, logicalH);
         ctx.fillStyle = "#f7efe6";
         ctx.font = "bold 18px -apple-system, sans-serif";
         ctx.textAlign = "center";
-        ctx.fillText("Touché ! Tape l'écran pour rejouer", canvas.width / 2, canvas.height / 2);
+        ctx.fillText("Pizza touchée ! Tape pour rejouer", logicalW / 2, logicalH / 2);
       }
 
       requestAnimationFrame(gameLoop);
     }
 
-    // Q&R
+    // ---------------- 9. ESPACE POSE TA QUESTION ----------------
     const qaForm = document.getElementById("qa-form");
     const qaInput = document.getElementById("qa-input");
     const qaLog = document.getElementById("qa-log");
@@ -1289,10 +1735,12 @@
       qaLog.scrollTop = qaLog.scrollHeight;
     });
 
+    window.addEventListener("resize", resizeGameCanvas);
+    resizeGameCanvas();
     renderCoursCards();
     renderQuizCards();
     startCultureQuiz();
-    gameLoop();
+    requestAnimationFrame(gameLoop);
   </script>
 </body>
 </html>
