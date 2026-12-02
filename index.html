@@ -12,21 +12,40 @@
   <title>Brevet 3ème — Elliot (iPhone 11)</title>
   <style>
     :root {
-      --bg-dark: #1a110c;
+      --bg-main: #1a110c;
+      --bg-grad-top: #2c1c14;
       --bg-card: #271912;
-      --bg-card-hover: #332118;
       --bg-soft: #3a261c;
+      --header-bg: rgba(34, 21, 15, 0.94);
       --accent: #c67d47;
       --accent-bright: #e0985d;
       --accent-warm: #8c522b;
-      --cream: #f7efe6;
-      --cream-muted: #cbb9a8;
+      --text-main: #f7efe6;
+      --text-muted: #cbb9a8;
       --border: rgba(224, 152, 93, 0.28);
+      --schema-bg: #1d120c;
       --ok: #58b378;
       --err: #d95d4c;
       --radius: 16px;
       --safe-top: env(safe-area-inset-top, 12px);
       --safe-bottom: env(safe-area-inset-bottom, 16px);
+    }
+
+    body.light-mode {
+      --bg-main: #f6f2ed;
+      --bg-grad-top: #ffffff;
+      --bg-card: #ffffff;
+      --bg-soft: #efe6dc;
+      --header-bg: rgba(255, 255, 255, 0.94);
+      --accent: #a65e2e;
+      --accent-bright: #b86832;
+      --accent-warm: #7a421d;
+      --text-main: #23160e;
+      --text-muted: #665244;
+      --border: rgba(140, 82, 43, 0.24);
+      --schema-bg: #2a1a12;
+      --ok: #2e8b57;
+      --err: #c93b2b;
     }
 
     * {
@@ -38,14 +57,15 @@
 
     html, body {
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top, #2c1c14 0%, var(--bg-dark) 75%);
-      color: var(--cream);
+      background: radial-gradient(circle at top, var(--bg-grad-top) 0%, var(--bg-main) 78%);
+      color: var(--text-main);
       min-height: 100vh;
       line-height: 1.48;
       overscroll-behavior-y: none;
+      transition: background 0.25s ease, color 0.25s ease;
     }
 
-    /* Écran d'entrée avec animation spatiale Canvas haute netteté */
+    /* Écran d'entrée */
     #intro-screen {
       position: fixed;
       inset: 0;
@@ -57,6 +77,7 @@
       justify-content: center;
       padding: calc(var(--safe-top) + 16px) 22px calc(var(--safe-bottom) + 16px);
       text-align: center;
+      color: #f7efe6;
       transition: opacity 0.45s ease, visibility 0.45s ease;
     }
 
@@ -75,12 +96,11 @@
 
     .intro-title {
       font-size: 1.65rem;
-      color: var(--cream);
       margin-bottom: 6px;
     }
 
     .intro-sub {
-      color: var(--cream-muted);
+      color: #cbb9a8;
       font-size: 0.93rem;
       max-width: 340px;
       margin-bottom: 20px;
@@ -108,18 +128,18 @@
 
     .btn.secondary {
       background: var(--bg-soft);
-      color: var(--cream);
+      color: var(--text-main);
       border: 1px solid var(--border);
     }
 
     .btn.active-pill {
       background: var(--accent-bright);
-      color: #1c110b;
+      color: #ffffff;
       border-color: transparent;
     }
 
     header {
-      background: rgba(34, 21, 15, 0.94);
+      background: var(--header-bg);
       -webkit-backdrop-filter: blur(12px);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
@@ -130,7 +150,7 @@
     }
 
     .header-inner {
-      padding: 10px 16px;
+      padding: 10px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -140,24 +160,28 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
     }
 
     .brand h1 {
-      font-size: 1.05rem;
-      color: var(--cream);
+      font-size: 1.02rem;
     }
 
     .brand span {
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       color: var(--accent-bright);
       display: block;
     }
 
-    .intro-mini-btn {
+    .header-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mini-btn {
       min-height: 36px;
-      padding: 6px 11px;
-      font-size: 0.8rem;
+      padding: 6px 10px;
+      font-size: 0.82rem;
       border-radius: 10px;
     }
 
@@ -222,7 +246,7 @@
 
     .theme-card p {
       font-size: 0.76rem;
-      color: var(--cream-muted);
+      color: var(--text-muted);
       margin-top: 3px;
     }
 
@@ -271,7 +295,7 @@
     }
 
     .schema-wrap {
-      background: #1d120c;
+      background: var(--schema-bg);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 8px;
@@ -297,29 +321,122 @@
       font-size: 0.88rem;
     }
 
+    /* MODAL QUIZ PLEIN ÉCRAN */
+    #fullscreen-quiz-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 800;
+      background: var(--bg-main);
+      display: none;
+      flex-direction: column;
+      padding: calc(var(--safe-top) + 12px) 16px calc(var(--safe-bottom) + 16px);
+      overflow-y: auto;
+    }
+
+    #fullscreen-quiz-modal.open {
+      display: flex;
+      animation: fadeIn 0.22s ease;
+    }
+
+    .fs-quiz-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--bg-soft);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-bright), var(--accent-warm));
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
     .choice-btn {
       display: block;
       width: 100%;
       text-align: left;
       background: var(--bg-soft);
-      color: var(--cream);
+      color: var(--text-main);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      min-height: 46px;
-      padding: 11px 13px;
-      margin-bottom: 9px;
+      border-radius: 13px;
+      min-height: 48px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
       cursor: pointer;
-      font-size: 0.94rem;
+      font-size: 0.96rem;
     }
 
     .choice-btn.correct {
-      background: rgba(88, 179, 120, 0.26);
+      background: rgba(88, 179, 120, 0.25);
       border-color: var(--ok);
+      font-weight: 600;
     }
 
     .choice-btn.wrong {
-      background: rgba(217, 93, 76, 0.26);
+      background: rgba(217, 93, 76, 0.25);
       border-color: var(--err);
+    }
+
+    .explain-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent-bright);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+      font-size: 0.91rem;
+    }
+
+    /* MODALE PARAMÈTRES */
+    #settings-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 850;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    #settings-modal.open {
+      display: flex;
+    }
+
+    .settings-card {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 390px;
+      padding: 18px;
+    }
+
+    .setting-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
+    }
+
+    .setting-row:last-of-type {
+      border-bottom: none;
     }
 
     /* Jeu Cochon vs Pizzas Retina */
@@ -353,6 +470,7 @@
       display: block;
     }
 
+    /* Q&R */
     .qa-log {
       max-height: 300px;
       overflow-y: auto;
@@ -394,7 +512,7 @@
       border-radius: 12px;
       border: 1px solid var(--border);
       background: var(--bg-soft);
-      color: var(--cream);
+      color: var(--text-main);
       font-size: 16px;
     }
 
@@ -404,7 +522,7 @@
       left: 0;
       right: 0;
       z-index: 60;
-      background: rgba(31, 19, 13, 0.96);
+      background: var(--header-bg);
       -webkit-backdrop-filter: blur(14px);
       backdrop-filter: blur(14px);
       border-top: 1px solid var(--border);
@@ -416,7 +534,7 @@
     .tab-item {
       background: none;
       border: none;
-      color: var(--cream-muted);
+      color: var(--text-muted);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -440,20 +558,20 @@
 </head>
 <body>
 
-  <!-- Écran d'entrée avec animation 3D du cochon astronaute autour du globe -->
+  <!-- Écran d'entrée avec cochon astronaute autour du globe -->
   <div id="intro-screen">
     <canvas id="intro-canvas" width="280" height="250"></canvas>
     <h1 class="intro-title">Salut Elliot !</h1>
     <p class="intro-sub">
-      Ton appli Brevet 3ème sur iPhone 11 : leçons (dont tes fiches d'Histoire), schémas de géométrie, quiz mélangés 10/15/20 questions, Culture G (100 Q), jeu Cochon vs Pizzas fluide et assistant Q&amp;R.
+      Tout le programme de 3ème (Histoire, Géographie, Français, Maths avec schémas), quiz plein écran avec explications, Culture G (100 Q), jeu Cochon vs Pizzas et paramètres Clair/Obscur + musique.
     </p>
     <button class="btn" id="enter-app-btn">Entrer dans l'application</button>
   </div>
 
+  <!-- En-tête -->
   <header>
     <div class="header-inner">
       <div class="brand">
-        <!-- Petit cochon bien visible dans l'en-tête -->
         <svg width="36" height="36" viewBox="0 0 64 64">
           <circle cx="32" cy="32" r="30" fill="#8c522b" stroke="#e0985d" stroke-width="2.5" />
           <polygon points="16,22 12,10 24,18" fill="#f6a6b2" stroke="#4d231e" stroke-width="2" />
@@ -467,10 +585,13 @@
         </svg>
         <div>
           <h1>Brevet 3ème — Elliot</h1>
-          <span>iPhone 11 • Révisions &amp; Cochon Pizza</span>
+          <span>Programme complet • iPhone 11</span>
         </div>
       </div>
-      <button class="btn secondary intro-mini-btn" id="replay-intro-btn">Globe 🐷</button>
+      <div class="header-actions">
+        <button class="btn secondary mini-btn" id="replay-intro-btn">🐷</button>
+        <button class="btn secondary mini-btn" id="open-settings-btn">⚙️ Paramètres</button>
+      </div>
     </div>
   </header>
 
@@ -482,54 +603,54 @@
       <div class="panel">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
           <h2 id="cours-active-title">Histoire</h2>
-          <button class="btn secondary" style="min-height:36px; padding:6px 11px; font-size:0.82rem;" id="jump-to-quiz-btn">Quiz →</button>
+          <button class="btn secondary mini-btn" id="jump-to-quiz-btn">Quiz →</button>
         </div>
         <div class="subtheme-bar" id="cours-subtheme-tabs"></div>
         <div class="lesson-box" id="cours-content"></div>
       </div>
     </section>
 
-    <!-- 2. QUIZ PAR THÈME (10, 15 ou 20 questions) -->
+    <!-- 2. QUIZ PAR THÈME (LANCE EN PLEIN ÉCRAN) -->
     <section id="quiz-themes" class="section">
       <div class="grid-themes" id="quiz-theme-cards"></div>
 
       <div class="panel">
-        <h2>Quiz par sous-thème</h2>
+        <h2>Quiz par sous-thème (Plein écran)</h2>
+        <p style="color:var(--text-muted); font-size:0.86rem; margin-bottom:8px;">
+          Sélectionne un thème, un chapitre du programme de 3ème et le nombre de questions :
+        </p>
         <div class="subtheme-bar" id="quiz-subtheme-tabs"></div>
 
         <div class="quiz-controls">
           <button class="btn secondary q-count-btn active-pill" data-count="10">10 Q</button>
           <button class="btn secondary q-count-btn" data-count="15">15 Q</button>
           <button class="btn secondary q-count-btn" data-count="20">20 Q</button>
-          <button class="btn" id="start-theme-quiz-btn">Démarrer</button>
+          <button class="btn" id="start-theme-quiz-btn">Démarrer le quiz</button>
         </div>
-
-        <div id="theme-quiz-area"></div>
       </div>
     </section>
 
-    <!-- 3. QUIZ CULTURE GÉNÉRALE (100 questions mélangées en 10, 15 ou 20) -->
+    <!-- 3. QUIZ CULTURE GÉNÉRALE (100 QUESTIONS, LANCE EN PLEIN ÉCRAN) -->
     <section id="culture-100" class="section">
       <div class="panel">
         <h2>Culture Générale (100 Q)</h2>
-        <p style="color:var(--cream-muted); font-size:0.88rem; margin-bottom:10px;">
-          Tirage aléatoire parmi 100 questions mélangées (choix aussi mélangés à chaque partie) :
+        <p style="color:var(--text-muted); font-size:0.88rem; margin-bottom:12px;">
+          Tirage aléatoire parmi 100 questions mélangées avec explication détaillée à chaque erreur :
         </p>
         <div class="quiz-controls">
           <button class="btn secondary cg-count-btn active-pill" data-count="10">10 Q</button>
           <button class="btn secondary cg-count-btn" data-count="15">15 Q</button>
           <button class="btn secondary cg-count-btn" data-count="20">20 Q</button>
-          <button class="btn" id="start-cg-quiz-btn">Mélanger</button>
+          <button class="btn" id="start-cg-quiz-btn">Démarrer Culture G</button>
         </div>
-        <div id="cg-quiz-area"></div>
       </div>
     </section>
 
-    <!-- 4. JEU INFINI : COCHON VS PIZZAS (RETINA + FLUIDE) -->
+    <!-- 4. JEU INFINI : COCHON VS PIZZAS -->
     <section id="jeu" class="section">
       <div class="panel">
         <h2>Cochon vs Pizzas</h2>
-        <p style="color:var(--cream-muted); font-size:0.86rem; margin-bottom:10px;">
+        <p style="color:var(--text-muted); font-size:0.86rem; margin-bottom:10px;">
           Touche l'écran pour sauter (maintiens légèrement pour sauter plus haut). Le jeu accélère en continu !
         </p>
 
@@ -552,7 +673,7 @@
         <h2>Pose ta question</h2>
         <div class="qa-log" id="qa-log">
           <div class="msg bot">
-            Salut Elliot ! Pose-moi une question sur tes cours (ex. <em>« C'est quoi un armistice ? »</em>, <em>« Nuit de cristal »</em>, <em>« Thalès »</em> ou <em>« Kolkhozes »</em>).
+            Salut Elliot ! Pose-moi une question sur tout le programme de 3ème (Histoire, Géo, Français, Maths).
           </div>
         </div>
         <form class="qa-form" id="qa-form">
@@ -563,6 +684,53 @@
     </section>
   </main>
 
+  <!-- MODAL QUIZ PLEIN ÉCRAN -->
+  <div id="fullscreen-quiz-modal" role="dialog" aria-modal="true">
+    <div class="fs-quiz-header">
+      <div>
+        <strong id="fs-quiz-title" style="font-size:1rem;">Quiz 3ème</strong>
+        <div id="fs-quiz-meta" style="font-size:0.82rem; color:var(--text-muted);">Question 1 / 10 • Score : 0</div>
+      </div>
+      <button class="btn secondary mini-btn" id="close-fs-quiz-btn">✕ Quitter</button>
+    </div>
+
+    <div class="progress-track">
+      <div class="progress-fill" id="fs-progress-fill"></div>
+    </div>
+
+    <div id="fs-quiz-body" style="flex:1; max-width:480px; width:100%; margin:0 auto;"></div>
+  </div>
+
+  <!-- MODAL PARAMÈTRES (CLAIR / OBSCUR + MUSIQUE D'AMBIANCE) -->
+  <div id="settings-modal" role="dialog" aria-modal="true">
+    <div class="settings-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h2 style="font-size:1.15rem;">⚙️ Paramètres</h2>
+        <button class="btn secondary mini-btn" id="close-settings-btn">Fermer</button>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <strong>Apparence de l'appli</strong>
+          <div style="font-size:0.82rem; color:var(--text-muted);">Choisis entre Obscur (marron) ou Clair (blanc)</div>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button class="btn secondary mini-btn active-pill" id="theme-dark-btn">Obscur</button>
+          <button class="btn secondary mini-btn" id="theme-light-btn">Clair</button>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <strong>Musique d'ambiance</strong>
+          <div style="font-size:0.82rem; color:var(--text-muted);">Mélodie douce de fond pour réviser</div>
+        </div>
+        <button class="btn secondary mini-btn" id="toggle-music-btn">🔇 Activée : Non</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Barre de navigation inférieure iOS -->
   <nav class="bottom-tabbar" aria-label="Navigation principale">
     <button class="tab-item active" data-tab="cours">
       <span class="tab-ico">📖</span>
@@ -587,27 +755,24 @@
   </nav>
 
   <script>
-    // ---------------- 1. GÉNÉRATION DE L'ICÔNE COCHON POUR L'ÉCRAN D'ACCUEIL IPHONE ----------------
+    // ---------------- 1. ICÔNE COCHON ÉCRAN D'ACCUEIL ----------------
     (function generatePigHomeIcon() {
       const c = document.createElement("canvas");
       c.width = 512;
       c.height = 512;
       const g = c.getContext("2d");
 
-      // Fond dégradé marron/caramel
       const grad = g.createLinearGradient(0, 0, 512, 512);
       grad.addColorStop(0, "#5c331c");
       grad.addColorStop(1, "#26150c");
       g.fillStyle = grad;
       g.fillRect(0, 0, 512, 512);
 
-      // Halo doux
       g.fillStyle = "rgba(224, 152, 93, 0.22)";
       g.beginPath();
       g.arc(256, 265, 195, 0, Math.PI * 2);
       g.fill();
 
-      // Oreilles
       g.fillStyle = "#f497a9";
       g.strokeStyle = "#4d231e";
       g.lineWidth = 10;
@@ -627,14 +792,12 @@
       g.fill();
       g.stroke();
 
-      // Tête ronde du cochon
       g.fillStyle = "#f8aebc";
       g.beginPath();
       g.arc(256, 275, 145, 0, Math.PI * 2);
       g.fill();
       g.stroke();
 
-      // Yeux brillants
       g.fillStyle = "#24110e";
       g.beginPath();
       g.arc(204, 240, 18, 0, Math.PI * 2);
@@ -647,7 +810,6 @@
       g.arc(302, 234, 6, 0, Math.PI * 2);
       g.fill();
 
-      // Groin
       g.fillStyle = "#e47b8e";
       g.beginPath();
       g.ellipse(256, 305, 58, 42, 0, 0, Math.PI * 2);
@@ -665,7 +827,87 @@
       document.getElementById("favicon-link").href = dataUrl;
     })();
 
-    // ---------------- 2. ANIMATION D'ENTRÉE : COCHON EN ORBITE 3D AUTOUR DU GLOBE ----------------
+    // ---------------- 2. MUSIQUE D'AMBIANCE DOUCE (WEB AUDIO API) ----------------
+    let audioCtx = null;
+    let musicPlaying = false;
+    let musicTimer = null;
+    let noteStep = 0;
+
+    // Accord doux lo-fi en Do majeur / La mineur pentatonique
+    const ambientNotes = [261.63, 329.63, 392.00, 493.88, 440.00, 392.00, 329.63, 293.66];
+
+    function playAmbientNote() {
+      if (!musicPlaying) return;
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(ambientNotes[noteStep % ambientNotes.length], now);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.045, now + 0.18);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + 1.4);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 1.45);
+      noteStep++;
+    }
+
+    function setAmbientMusic(enable) {
+      musicPlaying = enable;
+      const btn = document.getElementById("toggle-music-btn");
+      if (musicPlaying) {
+        btn.textContent = "🔊 Activée : Oui";
+        btn.classList.add("active-pill");
+        playAmbientNote();
+        clearInterval(musicTimer);
+        musicTimer = setInterval(playAmbientNote, 950);
+      } else {
+        btn.textContent = "🔇 Activée : Non";
+        btn.classList.remove("active-pill");
+        clearInterval(musicTimer);
+      }
+    }
+
+    // ---------------- 3. PARAMÈTRES (CLAIR / OBSCUR + MUSIQUE) ----------------
+    const settingsModal = document.getElementById("settings-modal");
+    document.getElementById("open-settings-btn").addEventListener("click", () => {
+      settingsModal.classList.add("open");
+    });
+    document.getElementById("close-settings-btn").addEventListener("click", () => {
+      settingsModal.classList.remove("open");
+    });
+
+    const darkBtn = document.getElementById("theme-dark-btn");
+    const lightBtn = document.getElementById("theme-light-btn");
+
+    darkBtn.addEventListener("click", () => {
+      document.body.classList.remove("light-mode");
+      darkBtn.classList.add("active-pill");
+      lightBtn.classList.remove("active-pill");
+      document.querySelector('meta[name="theme-color"]').setAttribute("content", "#1a110c");
+    });
+
+    lightBtn.addEventListener("click", () => {
+      document.body.classList.add("light-mode");
+      lightBtn.classList.add("active-pill");
+      darkBtn.classList.remove("active-pill");
+      document.querySelector('meta[name="theme-color"]').setAttribute("content", "#f6f2ed");
+    });
+
+    document.getElementById("toggle-music-btn").addEventListener("click", () => {
+      setAmbientMusic(!musicPlaying);
+    });
+
+    // ---------------- 4. ANIMATION D'ENTRÉE : COCHON ASTRONAUTE AUTOUR DU GLOBE ----------------
     const introCanvas = document.getElementById("intro-canvas");
     const introCtx = introCanvas.getContext("2d");
     const introDpr = Math.min(window.devicePixelRatio || 1, 3);
@@ -681,14 +923,12 @@
     }));
 
     let orbitAngle = 0;
-    let trailPoints = [];
 
     function drawPigAstronaut(ctx, x, y, scale, facingRight) {
       ctx.save();
       ctx.translate(x, y);
       ctx.scale(facingRight ? scale : -scale, scale);
 
-      // Flamme du jetpack
       const flameLen = 10 + Math.sin(orbitAngle * 18) * 4;
       ctx.fillStyle = "#ff9f1c";
       ctx.beginPath();
@@ -698,7 +938,6 @@
       ctx.closePath();
       ctx.fill();
 
-      // Jetpack marron/cuivre
       ctx.fillStyle = "#a65e2e";
       ctx.strokeStyle = "#3d1e10";
       ctx.lineWidth = 1.8;
@@ -707,19 +946,16 @@
       ctx.fill();
       ctx.stroke();
 
-      // Corps du cochon
       ctx.fillStyle = "#f8aebc";
       ctx.beginPath();
       ctx.ellipse(-2, 4, 16, 13, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
-      // Tire-bouchon (queue)
       ctx.beginPath();
       ctx.arc(-19, 0, 4, 0, Math.PI * 1.6);
       ctx.stroke();
 
-      // Oreille
       ctx.fillStyle = "#f497a9";
       ctx.beginPath();
       ctx.moveTo(8, -10);
@@ -729,27 +965,23 @@
       ctx.fill();
       ctx.stroke();
 
-      // Tête
       ctx.fillStyle = "#f8aebc";
       ctx.beginPath();
       ctx.arc(13, -3, 12, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
-      // Groin
       ctx.fillStyle = "#e47b8e";
       ctx.beginPath();
       ctx.ellipse(24, -1, 5.5, 4.2, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
-      // Oeil
       ctx.fillStyle = "#22110d";
       ctx.beginPath();
       ctx.arc(16, -6, 2.1, 0, Math.PI * 2);
       ctx.fill();
 
-      // Bulle casque spatial transparente
       ctx.strokeStyle = "rgba(210, 240, 255, 0.85)";
       ctx.fillStyle = "rgba(180, 230, 255, 0.16)";
       ctx.lineWidth = 1.6;
@@ -762,7 +994,6 @@
     }
 
     function drawEarthGlobe(ctx, cx, cy, r, rot) {
-      // Halo atmosphérique
       const atm = ctx.createRadialGradient(cx, cy, r * 0.85, cx, cy, r * 1.25);
       atm.addColorStop(0, "rgba(92, 184, 255, 0.35)");
       atm.addColorStop(1, "rgba(92, 184, 255, 0)");
@@ -771,7 +1002,6 @@
       ctx.arc(cx, cy, r * 1.25, 0, Math.PI * 2);
       ctx.fill();
 
-      // Océan
       const ocean = ctx.createRadialGradient(cx - r * 0.3, cy - r * 0.3, r * 0.15, cx, cy, r);
       ocean.addColorStop(0, "#5bc0eb");
       ocean.addColorStop(0.65, "#1f6fa8");
@@ -781,7 +1011,6 @@
       ctx.arc(cx, cy, r, 0, Math.PI * 2);
       ctx.fill();
 
-      // Continents qui défilent à l'intérieur du globe
       ctx.save();
       ctx.beginPath();
       ctx.arc(cx, cy, r - 1, 0, Math.PI * 2);
@@ -789,20 +1018,16 @@
 
       const shift = ((rot * 45) % (r * 2.4)) - r * 1.2;
       ctx.fillStyle = "#6cc551";
-      // Continent 1
       ctx.beginPath();
       ctx.ellipse(cx + shift - 12, cy - 14, 24, 15, 0.3, 0, Math.PI * 2);
       ctx.fill();
-      // Continent 2
       ctx.beginPath();
       ctx.ellipse(cx + shift + 28, cy + 16, 20, 18, -0.2, 0, Math.PI * 2);
       ctx.fill();
-      // Continent 3 (boucle)
       ctx.beginPath();
       ctx.ellipse(cx + shift - r * 2.4 + 28, cy + 16, 20, 18, -0.2, 0, Math.PI * 2);
       ctx.fill();
 
-      // Ombre sphérique
       const shade = ctx.createRadialGradient(cx - r * 0.35, cy - r * 0.35, r * 0.2, cx, cy, r);
       shade.addColorStop(0, "rgba(255,255,255,0.14)");
       shade.addColorStop(0.7, "rgba(0,0,0,0)");
@@ -822,7 +1047,6 @@
       if (!document.getElementById("intro-screen").classList.contains("hidden")) {
         introCtx.clearRect(0, 0, 280, 250);
 
-        // Étoiles
         stars.forEach((s) => {
           const alpha = 0.35 + 0.65 * Math.abs(Math.sin(orbitAngle * 2 + s.phase));
           introCtx.fillStyle = `rgba(247, 239, 230, ${alpha})`;
@@ -837,7 +1061,6 @@
         const ry = 36;
         const tilt = -0.24;
 
-        // Anneau orbital arrière
         introCtx.save();
         introCtx.translate(cx, cy);
         introCtx.rotate(tilt);
@@ -849,7 +1072,6 @@
         introCtx.stroke();
         introCtx.restore();
 
-        // Coordonnées 3D du cochon sur l'orbite
         const rawX = Math.cos(orbitAngle) * rx;
         const rawY = Math.sin(orbitAngle) * ry;
         const pigX = cx + rawX * Math.cos(tilt) - rawY * Math.sin(tilt);
@@ -858,17 +1080,9 @@
         const pigScale = 0.72 + ((Math.sin(orbitAngle) + 1) / 2) * 0.42;
         const facingRight = -Math.sin(orbitAngle) >= 0;
 
-        trailPoints.push({ x: pigX, y: pigY, front: isFront });
-        if (trailPoints.length > 18) trailPoints.shift();
-
-        // Si le cochon est derrière la Terre, on le dessine avant le globe
-        if (!isFront) {
-          drawPigAstronaut(introCtx, pigX, pigY, pigScale, facingRight);
-        }
-
+        if (!isFront) drawPigAstronaut(introCtx, pigX, pigY, pigScale, facingRight);
         drawEarthGlobe(introCtx, cx, cy, 56, orbitAngle);
 
-        // Anneau orbital avant
         introCtx.save();
         introCtx.translate(cx, cy);
         introCtx.rotate(tilt);
@@ -880,10 +1094,7 @@
         introCtx.stroke();
         introCtx.restore();
 
-        // Si le cochon est devant la Terre, on le dessine après le globe
-        if (isFront) {
-          drawPigAstronaut(introCtx, pigX, pigY, pigScale, facingRight);
-        }
+        if (isFront) drawPigAstronaut(introCtx, pigX, pigY, pigScale, facingRight);
 
         orbitAngle += 0.028;
       }
@@ -891,12 +1102,12 @@
     }
     animateIntro();
 
-    // ---------------- 3. THÈMES & LEÇONS ----------------
+    // ---------------- 5. PROGRAMME COMPLET DE 3ÈME (HISTOIRE, GÉOGRAPHIE, FRANÇAIS, MATHS) ----------------
     const THEMES = {
       histoire: {
         label: "Histoire",
         icon: "📜",
-        desc: "14-18, URSS & Allemagne nazie",
+        desc: "14-18, URSS, Nazisme & Seconde Guerre mondiale",
         subthemes: {
           ww1: {
             title: "L1 : 1ère Guerre mondiale",
@@ -964,31 +1175,65 @@
               </ul>
               <div class="def-tag"><strong>Définitions :</strong> <em>Antisémitisme</em> (haine des Juifs), <em>Propagande</em> (moyens pour persuader d'une opinion), <em>Camps de concentration</em> (camps de travaux forcés).</div>
             `
+          },
+          ww2_france: {
+            title: "2nde Guerre mondiale & France",
+            html: `
+              <h3>Guerre d'anéantissement et génocide (1939-1945)</h3>
+              <ul>
+                <li><strong>1er septembre 1939 :</strong> invasion de la Pologne par l'Allemagne. Conflit mondial opposant l'Axe (Allemagne, Italie, Japon) aux Alliés (Royaume-Uni, URSS, États-Unis, France libre).</li>
+                <li><strong>Shoah :</strong> génocide des Juifs d'Europe (environ 6 millions de victimes) par les Einsatzgruppen et les centres de mise à mort (Auschwitz-Birkenau).</li>
+                <li><strong>France (1940-1944) :</strong> défaite de juin 1940, régime de Vichy de Pétain (collaboration), appel du <strong>18 juin 1940</strong> du général de Gaulle et Résistance unifiée par Jean Moulin (CNR).</li>
+                <li><strong>1945 :</strong> capitulation allemande (8 mai) et japonaise (2 septembre après Hiroshima et Nagasaki), création de l'ONU.</li>
+              </ul>
+            `
           }
         }
       },
       geographie: {
         label: "Géographie",
         icon: "🗺️",
-        desc: "Aires urbaines, espaces productifs, DROM",
+        desc: "Aires urbaines, espaces productifs, faible densité & DROM/UE",
         subthemes: {
           aires_urbaines: {
-            title: "Aires urbaines",
+            title: "1. Aires urbaines & Métropolisation",
             html: `
-              <h3>Métropolisation et périurbanisation</h3>
+              <h3>Une France majoritairement urbaine</h3>
               <ul>
-                <li>Une <strong>aire urbaine</strong> = pôle urbain (ville-centre + banlieue) + couronne périurbaine.</li>
-                <li>La <strong>métropolisation</strong> concentre population, emplois qualifiés et fonctions de commandement.</li>
+                <li>Plus de 85 % des Français vivent dans une <strong>aire urbaine</strong> : ville-centre + banlieue (= pôle urbain) + couronne périurbaine.</li>
+                <li>La <strong>périurbanisation</strong> entraîne l'étalement urbain et des migrations pendulaires (trajets domicile-travail).</li>
+                <li>La <strong>métropolisation</strong> renforce le poids de Paris (ville mondiale) et des grandes métropoles régionales (Lyon, Lille, Marseille, Bordeaux...).</li>
               </ul>
             `
           },
           espaces_productifs: {
-            title: "Espaces productifs",
+            title: "2. Les espaces productifs",
             html: `
+              <h3>Adaptation à la mondialisation</h3>
               <ul>
-                <li><strong>Agriculture :</strong> productiviste ou de qualité (AOC/AOP, bio).</li>
-                <li><strong>Industrie :</strong> technopôles et zones industrialo-portuaires (ZIP).</li>
-                <li><strong>Services :</strong> tourisme (1ère destination mondiale) et numérique.</li>
+                <li><strong>Espaces industriels :</strong> reconversion des régions d'industrie ancienne, essor des technopôles (ex. Sophia-Antipolis) et des zones industrialo-portuaires (ZIP comme Le Havre ou Dunkerque).</li>
+                <li><strong>Espaces agricoles :</strong> agriculture intensive/productiviste (Beauce, Bretagne) et agriculture de qualité sous labels (AOC/AOP, bio).</li>
+                <li><strong>Espaces de services :</strong> tourisme (1ère destination mondiale) et quartiers d'affaires (La Défense).</li>
+              </ul>
+            `
+          },
+          faible_densite: {
+            title: "3. Espaces de faible densité",
+            html: `
+              <h3>Défis et nouveaux atouts</h3>
+              <ul>
+                <li>Espaces où la densité est inférieure à 30 hab./km² (diagonale des faibles densités, massifs montagneux).</li>
+                <li>Atouts : tourisme vert et sportif, parcs naturels régionaux ou nationaux, patrimoine, accueil de néoruraux grâce au télétravail.</li>
+              </ul>
+            `
+          },
+          amenagement_drom_ue: {
+            title: "4. Aménagement, DROM & UE",
+            html: `
+              <h3>Réduire les inégalités territoriales</h3>
+              <ul>
+                <li>L'<strong>aménagement du territoire</strong> (État, régions, Union européenne via le FEDER) finance les lignes LGV, le très haut débit et la transition écologique.</li>
+                <li>Les <strong>DROM</strong> (Guadeloupe, Martinique, Guyane, La Réunion, Mayotte) sont des régions ultrapériphériques de l'UE dotées d'une vaste Zone Économique Exclusive (ZEE).</li>
               </ul>
             `
           }
@@ -997,25 +1242,55 @@
       francais: {
         label: "Français",
         icon: "✍️",
-        desc: "Figures de style, grammaire, rédaction",
+        desc: "Figures de style, grammaire, conjugaison & rédaction",
         subthemes: {
           figures: {
-            title: "Figures de style",
+            title: "1. Figures de style & Poésie",
             html: `
+              <h3>Les figures indispensables au Brevet</h3>
               <ul>
-                <li><strong>Comparaison :</strong> avec un outil (<em>comme, tel</em>).</li>
-                <li><strong>Métaphore :</strong> rapprochement sans outil de comparaison.</li>
-                <li><strong>Personnification :</strong> qualités humaines attribuées à un objet/animal.</li>
-                <li><strong>Hyperbole / Litote :</strong> exagérer / dire moins pour suggérer plus.</li>
+                <li><strong>Comparaison :</strong> rapproche deux éléments avec un outil de comparaison (<em>comme, tel, semblable à</em>).</li>
+                <li><strong>Métaphore :</strong> rapprochement implicite sans outil de comparaison.</li>
+                <li><strong>Personnification / Allégorie :</strong> donner des traits humains à un objet/animal ; représenter une idée abstraite (ex. la Liberté).</li>
+                <li><strong>Antithèse / Oxymore :</strong> opposer deux idées dans une phrase ; coller deux mots opposés (<em>« obscure clarté »</em>).</li>
+                <li><strong>Anaphore :</strong> répétition d'un même mot ou groupe de mots en début de vers ou de phrase.</li>
+                <li><strong>Hyperbole / Litote / Euphémisme :</strong> exagérer ; dire moins pour suggérer plus ; adoucir une réalité brutale.</li>
               </ul>
             `
           },
           grammaire: {
-            title: "Grammaire 3ème",
+            title: "2. Grammaire & Propositions",
             html: `
+              <h3>Nature, fonction et phrase complexe</h3>
               <ul>
-                <li><strong>Subordonnée relative :</strong> introduite par <em>qui, que, quoi, dont, où</em>.</li>
-                <li><strong>Imparfait vs Passé simple :</strong> arrière-plan/description vs action soudaine de premier plan.</li>
+                <li><strong>Juxtaposition :</strong> propositions reliées par une virgule, un point-virgule ou deux-points.</li>
+                <li><strong>Coordination :</strong> reliées par une conjonction de coordination (<em>mais, ou, et, donc, or, ni, car</em>).</li>
+                <li><strong>Subordonnée relative :</strong> introduite par un pronom relatif (<em>qui, que, quoi, dont, où, lequel</em>), complète un nom (l'antécédent).</li>
+                <li><strong>Subordonnée conjonctive :</strong> complétive (COD du verbe, introduite par <em>que</em>) ou circonstancielle (temps, cause, but, conséquence, opposition/concession, condition).</li>
+              </ul>
+            `
+          },
+          conjugaison: {
+            title: "3. Temps, Modes & Valeurs",
+            html: `
+              <h3>Savoir justifier l'emploi d'un temps</h3>
+              <ul>
+                <li><strong>Imparfait :</strong> description, action secondaire en arrière-plan, habitude dans le passé.</li>
+                <li><strong>Passé simple :</strong> action soudaine, brève ou successive au premier plan d'un récit au passé.</li>
+                <li><strong>Présent de l'indicatif :</strong> présent d'énonciation, de vérité générale, de narration ou d'habitude.</li>
+                <li><strong>Conditionnel :</strong> fait soumis à une condition, souhait, politesse ou information incertaine.</li>
+                <li><strong>Subjonctif :</strong> souhait, doute, sentiment, obligation (après <em>il faut que...</em>).</li>
+              </ul>
+            `
+          },
+          redaction: {
+            title: "4. Rédaction, Réécriture & Dictée",
+            html: `
+              <h3>Réussir l'épreuve écrite</h3>
+              <ul>
+                <li><strong>Réécriture :</strong> repérer tous les mots affectés par le changement (temps, personne, genre, nombre) et vérifier chaque accord.</li>
+                <li><strong>Sujet d'imagination :</strong> respecter la situation d'énonciation (narrateur, époque, registre) et insérer des descriptions et dialogues.</li>
+                <li><strong>Sujet de réflexion :</strong> introduction (accroche + problématique + plan), 2 ou 3 paragraphes argumentés avec exemples littéraires/historiques, conclusion.</li>
               </ul>
             `
           }
@@ -1024,12 +1299,12 @@
       maths: {
         label: "Maths + Schémas",
         icon: "📐",
-        desc: "Thalès, Pythagore, Trigo, Solides",
+        desc: "Thalès, Pythagore, Trigo, Homothétie, Calcul & Fonctions",
         subthemes: {
           thales: {
-            title: "Schéma : Thalès",
+            title: "1. Schéma : Thalès",
             html: `
-              <p>Si <strong>(BC) // (MN)</strong>, alors <strong>AM / AB = AN / AC = MN / BC</strong>.</p>
+              <p>Si <strong>(BC) // (MN)</strong> avec A, B, M alignés et A, C, N alignés, alors <strong>AM / AB = AN / AC = MN / BC</strong>.</p>
               <div class="schema-wrap">
                 <svg width="320" height="165" viewBox="0 0 340 175">
                   <line x1="30" y1="150" x2="290" y2="25" stroke="#e0985d" stroke-width="2.5" />
@@ -1044,10 +1319,11 @@
                   <text x="125" y="22" fill="#9be564" font-size="12">(BC) // (MN)</text>
                 </svg>
               </div>
+              <p><strong>Réciproque :</strong> si les rapports sont égaux et les points alignés dans le même ordre, alors les droites sont parallèles.</p>
             `
           },
           pythagore_trigo: {
-            title: "Schéma : Pythagore & Trigo",
+            title: "2. Schéma : Pythagore & Trigo",
             html: `
               <div class="schema-wrap">
                 <svg width="310" height="160" viewBox="0 0 320 165">
@@ -1062,13 +1338,13 @@
                 </svg>
               </div>
               <ul>
-                <li><strong>Pythagore :</strong> AB² = AC² + BC².</li>
-                <li><strong>SOH CAH TOA :</strong> sin = Opp/Hyp ; cos = Adj/Hyp ; tan = Opp/Adj.</li>
+                <li><strong>Pythagore :</strong> dans un triangle rectangle en C, <strong>AB² = AC² + BC²</strong>.</li>
+                <li><strong>Trigonométrie (SOH CAH TOA) :</strong> sin(B) = AC/AB ; cos(B) = BC/AB ; tan(B) = AC/BC.</li>
               </ul>
             `
           },
           homothetie_solides: {
-            title: "Schéma : Homothétie & Cylindre",
+            title: "3. Schéma : Homothétie & Solides",
             html: `
               <div class="schema-wrap">
                 <svg width="320" height="155" viewBox="0 0 340 165">
@@ -1083,15 +1359,51 @@
                   <text x="266" y="136" fill="#f7efe6" font-size="11">V = π·r²·h</text>
                 </svg>
               </div>
-              <p>Rapport k : longueurs × |k|, aires × k², volumes × k³.</p>
+              <ul>
+                <li><strong>Rapport k :</strong> longueurs × |k|, aires × k², volumes × k³.</li>
+                <li><strong>Volumes :</strong> Cylindre = π·r²·h ; Cône/Pyramide = (1/3)·Aire_base·h ; Boule = (4/3)·π·r³.</li>
+              </ul>
+            `
+          },
+          calcul_equations: {
+            title: "4. Calcul littéral & Équations",
+            html: `
+              <h3>Développer, factoriser et résoudre</h3>
+              <ul>
+                <li><strong>Double distributivité :</strong> (a + b)(c + d) = ac + ad + bc + bd.</li>
+                <li><strong>Identité remarquable :</strong> (a + b)(a - b) = a² - b² (utile pour factoriser rapidement).</li>
+                <li><strong>Équation produit nul :</strong> A × B = 0 équivaut à A = 0 ou B = 0.</li>
+                <li><strong>Puissances & Arithmétique :</strong> décomposition en produit de facteurs premiers pour simplifier les fractions ou trouver des diviseurs communs.</li>
+              </ul>
+            `
+          },
+          fonctions_stats: {
+            title: "5. Schéma : Fonctions & Stats",
+            html: `
+              <div class="schema-wrap">
+                <svg width="310" height="150" viewBox="0 0 320 155">
+                  <line x1="30" y1="125" x2="290" y2="125" stroke="#cbb9a8" stroke-width="1.5" />
+                  <line x1="70" y1="15" x2="70" y2="140" stroke="#cbb9a8" stroke-width="1.5" />
+                  <line x1="40" y1="115" x2="260" y2="30" stroke="#e0985d" stroke-width="2.5" />
+                  <circle cx="70" cy="103" r="4" fill="#9be564" />
+                  <text x="78" y="108" fill="#9be564" font-size="11">b (ordonnée à l'origine)</text>
+                  <text x="175" y="52" fill="#f7efe6" font-size="12">f(x) = ax + b</text>
+                  <text x="255" y="140" fill="#cbb9a8" font-size="11">x (antécédent)</text>
+                </svg>
+              </div>
+              <ul>
+                <li><strong>Fonction linéaire :</strong> f(x) = ax (passe par l'origine, situation de proportionnalité).</li>
+                <li><strong>Fonction affine :</strong> f(x) = ax + b (a = coefficient directeur, b = ordonnée à l'origine).</li>
+                <li><strong>Statistiques & Probabilités :</strong> moyenne, médiane (partage la série ordonnée en deux groupes de même effectif), étendue = max - min ; probabilité comprise entre 0 et 1.</li>
+              </ul>
             `
           }
         }
       }
     };
 
-    // Fonction utilitaire pour mélanger aléatoirement les choix d'une question
-    function shuffleQuestionChoices(qText, choices, correctIndex) {
+    // Mélange les choix d'une question tout en conservant son explication
+    function shuffleQuestionChoices(qText, choices, correctIndex, explanation) {
       const tagged = choices.map((text, idx) => ({
         text,
         isCorrect: idx === correctIndex
@@ -1103,93 +1415,111 @@
       return {
         q: qText,
         choices: tagged.map((t) => t.text),
-        answer: tagged.findIndex((t) => t.isCorrect)
+        answer: tagged.findIndex((t) => t.isCorrect),
+        explanation
       };
     }
 
     function buildSubthemeQuestions(subKey, count) {
       const baseBank = {
         ww1: [
-          ["En quelle année débute la Première Guerre mondiale ?", ["1914", "1916", "1918", "1939"], 0],
-          ["Quel événement du 28 juin 1914 déclenche la crise ?", ["L'assassinat de Sarajevo", "La bataille de Verdun", "L'armistice de Rethondes", "Le traité de Versailles"], 0],
-          ["Quels pays forment la Triple-Entente en 1914 ?", ["France, Royaume-Uni, Russie", "Allemagne, Autriche-Hongrie, Italie", "France, Allemagne, Espagne", "États-Unis, Japon, Italie"], 0],
-          ["Quels pays forment la Triple-Alliance ?", ["Empire allemand, Autriche-Hongrie, Italie", "France, Russie, Serbie", "Royaume-Uni, Belgique, États-Unis", "Allemagne, Russie, Empire ottoman"], 0],
-          ["Combien de soldats sont mobilisés au début de la guerre ?", ["70 millions", "10 millions", "3 millions", "100 millions"], 0],
-          ["Qu'est-ce qu'une tranchée ?", ["Un fossé creusé pour abriter les combattants", "Un avion de chasse", "Un traité de paix", "Une usine d'armement"], 0],
-          ["Quelle bataille de 1916 illustre la guerre de position ?", ["Verdun", "Austerlitz", "Valmy", "Normandie"], 0],
-          ["Quelle arme cause environ 80 % des morts ?", ["L'artillerie (canons et obus)", "Les chars", "Les sous-marins", "La baïonnette"], 0],
-          ["Comment appelle-t-on les soldats français de 14-18 ?", ["Les poilus", "Les grognards", "Les sans-culottes", "Les maquisards"], 0],
-          ["Qu'est-ce qu'une mutinerie ?", ["Le refus d'obéir à un ordre dans l'armée", "Une décoration", "Une retraite", "Une trêve"], 0],
-          ["Quel est le bilan humain de la 1ère Guerre mondiale ?", ["~10 millions de morts et ~8 millions d'invalides", "~1 million de morts", "~500 000 morts", "~60 millions de morts"], 0],
-          ["Qu'est-ce que le pacifisme ?", ["L'idée qui mène au refus de la guerre", "La course aux armements", "L'annexion", "La censure"], 0],
-          ["Quel pays quitte la guerre en 1917 ?", ["La Russie", "L'Italie", "La Belgique", "Le Japon"], 0],
-          ["Quand est signé l'armistice de Rethondes ?", ["11 novembre 1918", "28 juin 1914", "28 juin 1919", "1er septembre 1939"], 0],
-          ["Qui représente la France à Paris en 1919 ?", ["Georges Clemenceau", "Napoléon", "Pétain", "De Gaulle"], 0],
-          ["Quel traité règle le sort de l'Allemagne en 1919 ?", ["Le traité de Versailles", "Le traité de Rome", "L'édit de Nantes", "L'armistice de 1940"], 0],
-          ["Qu'est-ce que la propagande ?", ["Moyens pour persuader de la supériorité d'une opinion", "Un impôt", "Une tranchée", "Un tribunal"], 0],
-          ["Qu'est-ce qu'un génocide ?", ["La volonté d'exterminer un peuple", "Une grève", "Un échange", "Une alliance"], 0],
-          ["Quel génocide a lieu dès 1915 dans l'Empire ottoman ?", ["Le génocide des Arméniens", "Le génocide rwandais", "La Shoah", "Le génocide cambodgien"], 0],
-          ["Quelle organisation est créée en 1919 pour la paix ?", ["La SDN", "L'ONU", "L'OTAN", "L'UNESCO"], 0]
+          ["En quelle année débute la Première Guerre mondiale ?", ["1914", "1916", "1918", "1939"], 0, "La guerre éclate à l'été 1914 après l'assassinat de Sarajevo le 28 juin 1914."],
+          ["Quel événement du 28 juin 1914 déclenche la crise ?", ["L'assassinat de Sarajevo", "La bataille de Verdun", "L'armistice de Rethondes", "Le traité de Versailles"], 0, "L'archiduc François-Ferdinand d'Autriche-Hongrie est assassiné à Sarajevo le 28 juin 1914."],
+          ["Quels pays forment la Triple-Entente en 1914 ?", ["France, Royaume-Uni, Russie", "Allemagne, Autriche-Hongrie, Italie", "France, Allemagne, Espagne", "États-Unis, Japon, Italie"], 0, "La Triple-Entente réunit la France, le Royaume-Uni et l'Empire russe."],
+          ["Quels pays forment la Triple-Alliance ?", ["Empire allemand, Autriche-Hongrie, Italie", "France, Russie, Serbie", "Royaume-Uni, Belgique, États-Unis", "Allemagne, Russie, Empire ottoman"], 0, "La Triple-Alliance lie l'Empire allemand, l'Empire d'Autriche-Hongrie et l'Italie."],
+          ["Combien de soldats sont mobilisés au début de la guerre ?", ["70 millions", "10 millions", "3 millions", "100 millions"], 0, "70 millions de soldats sont mobilisés à travers le monde."],
+          ["Qu'est-ce qu'une tranchée ?", ["Un fossé creusé pour abriter les combattants", "Un avion de chasse", "Un traité de paix", "Une usine d'armement"], 0, "Les soldats s'enterrent dans des tranchées le long des lignes de front de 1915 à 1917."],
+          ["Quelle bataille de 1916 illustre la guerre de position ?", ["Verdun", "Austerlitz", "Valmy", "Normandie"], 0, "La bataille de Verdun (1916) est l'exemple majeur de l'enfer des tranchées."],
+          ["Quelle arme cause environ 80 % des morts ?", ["L'artillerie (canons et obus)", "Les chars", "Les sous-marins", "La baïonnette"], 0, "L'artillerie lourde (canons et obus) est responsable d'environ 80 % des pertes."],
+          ["Comment appelle-t-on les soldats français de 14-18 ?", ["Les poilus", "Les grognards", "Les sans-culottes", "Les maquisards"], 0, "« Poilus » est le surnom affectueux donné aux soldats français dans les tranchées."],
+          ["Qu'est-ce qu'une mutinerie ?", ["Le refus d'obéir à un ordre dans l'armée", "Une décoration", "Une retraite", "Une trêve"], 0, "En 1917, épuisés par les offensives meurtrières, certains régiments refusent de monter au front."],
+          ["Quel est le bilan humain de la 1ère Guerre mondiale ?", ["~10 millions de morts et ~8 millions d'invalides", "~1 million de morts", "~500 000 morts", "~60 millions de morts"], 0, "La guerre fait environ 10 millions de morts et 8 millions d'invalides (« gueules cassées »)."],
+          ["Quand est signé l'armistice de Rethondes ?", ["11 novembre 1918", "28 juin 1914", "28 juin 1919", "1er septembre 1939"], 0, "L'armistice est signé à Rethondes le 11 novembre 1918, marquant la défaite allemande."],
+          ["Quel traité règle le sort de l'Allemagne en 1919 ?", ["Le traité de Versailles", "Le traité de Rome", "L'édit de Nantes", "L'armistice de 1940"], 0, "Signé en 1919 à Paris (où la France est représentée par Clemenceau), il impose réparations et pertes territoriales à l'Allemagne."],
+          ["Quel génocide a lieu dès 1915 dans l'Empire ottoman ?", ["Le génocide des Arméniens", "Le génocide rwandais", "La Shoah", "Le génocide cambodgien"], 0, "Les autorités ottomanes ordonnent l'extermination des Arméniens en 1915 (0,8 à 1,2 million de morts)."],
+          ["Quelle organisation est créée en 1919 pour la paix ?", ["La SDN", "L'ONU", "L'OTAN", "L'UNESCO"], 0, "La Société des Nations (SDN) est fondée en 1919 pour garantir la paix et la sécurité collective."]
         ],
         urss: [
-          ["Qui dirige l'URSS jusqu'en 1924 ?", ["Lénine", "Staline", "Nicolas II", "Gorbatchev"], 0],
-          ["De quand à quand Staline dirige-t-il l'URSS ?", ["1924 à 1953", "1914 à 1918", "1939 à 1945", "1945 à 1991"], 0],
-          ["Qu'est-ce qu'un kolkhoze ?", ["Une ferme collective en URSS", "Un avion", "Un journal", "Une prison"], 0],
-          ["Qu'est-ce qu'un plan quinquennal ?", ["Un plan fixant les objectifs de production sur 5 ans", "Un traité", "Une élection", "Un impôt"], 0],
-          ["Qu'est-ce qu'une nationalisation ?", ["Une entreprise privée devenant entreprise d'État", "Une fermeture", "Une colonie", "Un salaire"], 0],
-          ["Qu'est-ce que le goulag ?", ["Un camp de concentration en URSS", "Une monnaie", "Un parti", "Une rivière"], 0],
-          ["Quelle est la police politique de Staline ?", ["Le NKVD", "La Gestapo", "La SS", "La CIA"], 0],
-          ["Quelle est l'organisation de jeunesse soviétique ?", ["Les Komsomols", "Les Jeunesses hitlériennes", "Les Scouts", "Les Poilus"], 0],
-          ["Quand a lieu la « Grande Terreur stalinienne » ?", ["1937-1938", "1914-1915", "1921-1922", "1946-1948"], 0],
-          ["Qu'est-ce que le culte de la personnalité ?", ["Considérer un chef comme un héros ou un dieu", "Critiquer le pouvoir", "Voter librement", "Créer des partis"], 0]
+          ["Qui dirige l'URSS jusqu'en 1924 ?", ["Lénine", "Staline", "Nicolas II", "Gorbatchev"], 0, "Lénine et les Bolchéviks prennent le pouvoir en octobre 1917 et dirigent jusqu'en 1924."],
+          ["De quand à quand Staline dirige-t-il l'URSS ?", ["1924 à 1953", "1914 à 1918", "1939 à 1945", "1945 à 1991"], 0, "Staline succède à Lénine en 1924 et dirige l'URSS d'une main de fer jusqu'à sa mort en 1953."],
+          ["Qu'est-ce qu'un kolkhoze ?", ["Une ferme collective en URSS", "Un avion", "Un journal", "Une prison"], 0, "À partir de 1929, Staline force les paysans à regrouper leurs terres dans des fermes collectives : les kolkhozes."],
+          ["Qu'est-ce qu'un plan quinquennal ?", ["Un plan fixant les objectifs de production sur 5 ans", "Un traité", "Une élection", "Un impôt"], 0, "Les plans quinquennaux fixent les grands objectifs industriels de l'État soviétique sur cinq ans."],
+          ["Qu'est-ce que le goulag ?", ["Un camp de concentration en URSS", "Une monnaie", "Un parti", "Une rivière"], 0, "Les opposants arrêtés par le NKVD sont déportés dans les camps de travail forcé du goulag."],
+          ["Quelle est la police politique de Staline ?", ["Le NKVD", "La Gestapo", "La SS", "La CIA"], 0, "Le NKVD mène les arrestations arbitraires, notamment pendant la Grande Terreur (1937-1938)."],
+          ["Quelle est l'organisation de jeunesse soviétique ?", ["Les Komsomols", "Les Jeunesses hitlériennes", "Les Scouts", "Les Poilus"], 0, "Les jeunes Soviétiques sont embrigadés dans les Komsomols."],
+          ["Combien de morts causent les famines liées à la collectivisation en Ukraine ?", ["Plus de 6 millions de morts", "50 000 morts", "500 000 morts", "100 000 morts"], 0, "La résistance des paysans à la collectivisation entraîne des famines meurtrières en Ukraine (plus de 6 millions de morts)."]
         ],
         nazisme: [
-          ["Quelle crise frappe l'Allemagne dès 1929 ?", ["La crise venue des États-Unis", "La crise de 1973", "La crise de 2008", "La peste noire"], 0],
-          ["Quel régime Hitler installe-t-il dès 1933 ?", ["La dictature du IIIe Reich", "Une monarchie", "Une démocratie", "Un empire colonial"], 0],
-          ["Qu'est-ce qu'un autodafé ?", ["La destruction par le feu d'écrits non conformes", "Un discours", "Un défilé", "Un vote"], 0],
-          ["Que font les lois de Nuremberg (1935) ?", ["Elles retirent la nationalité allemande aux Juifs", "Elles créent l'école gratuite", "Elles signent la paix", "Elles donnent le droit de vote"], 0],
-          ["Qu'est-ce que la « Nuit de cristal » (nov. 1938) ?", ["Une nuit de violences et destructions antisémites", "Une éclipse", "La fin de la guerre", "Les JO de Berlin"], 0],
-          ["Comment s'appelle la jeunesse embrigadée par les nazis ?", ["Les Jeunesses hitlériennes", "Les Komsomols", "Les Francs-tireurs", "Les Cadets"], 0],
-          ["Que signifie « Führer » ?", ["Le guide", "Le ministre", "Le juge", "Le citoyen"], 0],
-          ["Qu'est-ce que l'antisémitisme ?", ["La haine des Juifs", "Le refus de la guerre", "La défense syndicale", "L'écologie"], 0],
-          ["Qui arrête violemment les opposants en Allemagne nazie ?", ["La SS et la Gestapo", "La Croix-Rouge", "La SDN", "La police municipale"], 0],
-          ["Qu'est-ce qu'un camp de concentration nazi ?", ["Un camp de travaux forcés où l'on meurt d'épuisement, faim ou maladie", "Un centre de vacances", "Une caserne", "Un musée"], 0]
+          ["Quelle crise frappe l'Allemagne dès 1929 ?", ["La crise économique venue des États-Unis", "La crise de 1973", "La crise de 2008", "La peste noire"], 0, "La crise de 1929 entraîne un chômage massif en Allemagne et favorise la montée d'Hitler."],
+          ["Quel régime Hitler installe-t-il dès 1933 ?", ["La dictature du IIIe Reich", "Une monarchie", "Une démocratie", "Un empire colonial"], 0, "Dès mars 1933, Hitler obtient les pleins pouvoirs, impose le parti unique nazi et fonde le IIIe Reich."],
+          ["Qu'est-ce qu'un autodafé ?", ["La destruction par le feu d'écrits jugés non conformes", "Un discours", "Un défilé", "Un vote"], 0, "Les nazis brûlent publiquement les livres contraires à leur idéologie lors d'autodafés."],
+          ["Que font les lois de Nuremberg (1935) ?", ["Elles retirent la nationalité allemande aux Juifs", "Elles créent l'école gratuite", "Elles signent la paix", "Elles donnent le droit de vote"], 0, "Les lois de Nuremberg (1935) excluent les Juifs de la citoyenneté allemande."],
+          ["Qu'est-ce que la « Nuit de cristal » (novembre 1938) ?", ["Une nuit de violences et destructions antisémites", "Une éclipse", "La fin de la guerre", "Les JO de Berlin"], 0, "En novembre 1938, synagogues et magasins juifs sont saccagés et des milliers de Juifs sont arrêtés."],
+          ["Comment s'appelle la jeunesse embrigadée par les nazis ?", ["Les Jeunesses hitlériennes", "Les Komsomols", "Les Francs-tireurs", "Les Cadets"], 0, "Les jeunes Allemands sont encadrés dès l'enfance dans les Jeunesses hitlériennes."],
+          ["Qui arrête violemment les opposants en Allemagne nazie ?", ["La SS et la Gestapo", "La Croix-Rouge", "La SDN", "La police municipale"], 0, "La SS et la Gestapo font régner la terreur et envoient opposants et « indésirables » en camps de concentration."]
+        ],
+        ww2_france: [
+          ["Quel événement déclenche la Seconde Guerre mondiale en Europe ?", ["L'invasion de la Pologne le 1er septembre 1939", "L'armistice de Rethondes", "La chute du mur de Berlin", "La révolution russe"], 0, "L'Allemagne nazie envahit la Pologne le 1er septembre 1939, entraînant la déclaration de guerre de la France et du Royaume-Uni."],
+          ["Qui lance l'appel à la Résistance le 18 juin 1940 depuis Londres ?", ["Le général Charles de Gaulle", "Le maréchal Pétain", "Georges Clemenceau", "Jean Jaurès"], 0, "Le général de Gaulle appelle les Français à refuser la défaite et à poursuivre le combat le 18 juin 1940."],
+          ["Qui unifie les mouvements de Résistance intérieure en créant le CNR ?", ["Jean Moulin", "Léon Blum", "Aristide Briand", "Jules Ferry"], 0, "Jean Moulin crée le Conseil National de la Résistance (CNR) en 1943 à la demande de de Gaulle."]
         ],
         aires_urbaines: [
-          ["De quoi se compose une aire urbaine ?", ["D'un pôle urbain (ville-centre + banlieue) et d'une couronne périurbaine", "Uniquement d'un village rural", "D'une seule zone industrielle", "D'un département d'outre-mer"], 0],
-          ["Qu'est-ce que la métropolisation ?", ["La concentration des populations, emplois et fonctions dans les grandes villes", "Le retour massif à la campagne", "La fermeture des gares TGV", "La baisse de la population urbaine"], 0],
-          ["Comment appelle-t-on l'extension des logements autour des villes ?", ["La périurbanisation", "La désertification", "La nationalisation", "La collectivisation"], 0]
+          ["De quoi se compose une aire urbaine ?", ["D'un pôle urbain (ville-centre + banlieue) et d'une couronne périurbaine", "Uniquement d'un village rural", "D'une seule zone industrielle", "D'un département d'outre-mer"], 0, "Une aire urbaine associe un pôle urbain (offrant au moins 10 000 emplois) et sa couronne périurbaine."],
+          ["Qu'est-ce que la métropolisation ?", ["La concentration des populations, emplois et fonctions dans les grandes villes", "Le retour massif à la campagne", "La fermeture des gares TGV", "La baisse de la population urbaine"], 0, "La métropolisation concentre les habitants, les emplois qualifiés et les pouvoirs de décision dans les métropoles."],
+          ["Comment appelle-t-on l'extension des logements autour des villes ?", ["La périurbanisation", "La désertification", "La nationalisation", "La collectivisation"], 0, "La périurbanisation correspond à l'installation de citadins dans les communes rurales situées autour des villes."]
         ],
         espaces_productifs: [
-          ["Que signifie le sigle ZIP en géographie ?", ["Zone industrialo-portuaire", "Zone internationale protégée", "Zone intérieure agricole", "Zone interdite au public"], 0],
-          ["Quelle activité tertiaire place la France au 1er rang mondial ?", ["Le tourisme", "L'extraction de charbon", "La pêche baleinière", "La culture du riz"], 0],
-          ["Que garantissent les labels AOC / AOP ?", ["L'origine et la qualité d'un produit agricole", "Un prix fixe mondial", "L'importation sans taxe", "La culture sous serre uniquement"], 0]
+          ["Que signifie le sigle ZIP en géographie ?", ["Zone industrialo-portuaire", "Zone internationale protégée", "Zone intérieure agricole", "Zone interdite au public"], 0, "Une ZIP (comme Le Havre ou Dunkerque) associe port maritime et industries lourdes ou logistiques."],
+          ["Quelle activité tertiaire place la France au 1er rang mondial ?", ["Le tourisme", "L'extraction de charbon", "La pêche baleinière", "La culture du riz"], 0, "Avec près de 90 à 100 millions de visiteurs étrangers par an, la France est la 1ère destination touristique mondiale."],
+          ["Que garantissent les labels AOC / AOP ?", ["L'origine géographique et le savoir-faire d'un produit agricole", "Un prix fixe mondial", "L'importation sans taxe", "La culture sous serre uniquement"], 0, "Les labels AOC/AOP valorisent les productions agricoles de qualité liées à un terroir précis."]
+        ],
+        faible_densite: [
+          ["En dessous de quel seuil parle-t-on d'espace de faible densité en France ?", ["30 habitants/km²", "300 habitants/km²", "1 000 habitants/km²", "150 habitants/km²"], 0, "Les espaces de faible densité comptent moins de 30 hab./km² (comme dans la diagonale allant des Ardennes aux Pyrénées)."],
+          ["Quel atout permet aujourd'hui d'attirer de nouveaux habitants dans les campagnes ?", ["Le tourisme vert, le cadre de vie et le télétravail", "Les gratte-ciel de bureaux", "Les ports à conteneurs", "Les usines sidérurgiques"], 0, "Les espaces ruraux et montagnards valorisent leur patrimoine naturel (parcs naturels) et attirent des néoruraux."]
+        ],
+        amenagement_drom_ue: [
+          ["Quel fonds européen finance l'aménagement des régions en retard ou ultrapériphériques ?", ["Le FEDER", "La SDN", "Le NKVD", "L'UNESCO"], 0, "Le Fonds Européen de Développement Régional (FEDER) soutient les infrastructures et les DROM."],
+          ["Quel avantage maritime majeur les DROM apportent-ils à la France ?", ["La 2e Zone Économique Exclusive (ZEE) mondiale", "La plus grande production de blé d'Europe", "Le tunnel sous la Manche", "La mer Baltique"], 0, "Grâce à ses territoires ultramarins, la France possède le 2e domaine maritime mondial (ZEE)."]
         ],
         figures: [
-          ["Quelle figure rapproche deux éléments AVEC un outil de comparaison ?", ["La comparaison", "La métaphore", "La litote", "L'antithèse"], 0],
-          ["Quelle figure rapproche deux éléments SANS outil de comparaison ?", ["La métaphore", "La comparaison", "L'anaphore", "L'oxymore"], 0],
-          ["Quelle figure consiste à exagérer une idée ?", ["L'hyperbole", "L'euphémisme", "La litote", "La périphrase"], 0],
-          ["Quelle figure attribue des traits humains à un objet ou un animal ?", ["La personnification", "La gradation", "L'allitération", "L'assonance"], 0]
+          ["Quelle figure rapproche deux éléments AVEC un outil de comparaison ?", ["La comparaison", "La métaphore", "La litote", "L'antithèse"], 0, "La comparaison utilise un mot comparatif (comme, tel, semblable à, ressembler à)."],
+          ["Quelle figure rapproche deux éléments SANS outil de comparaison ?", ["La métaphore", "La comparaison", "L'anaphore", "L'oxymore"], 0, "La métaphore établit une analogie directe sans mot comparatif (ex. « cet homme est un lion »)."],
+          ["Quelle figure consiste à répéter un même mot en début de phrase ou de vers ?", ["L'anaphore", "L'euphémisme", "La périphrase", "La personnification"], 0, "L'anaphore crée un effet d'insistance par la répétition en tête de vers ou de proposition."],
+          ["Quelle figure associe deux mots de sens contraire côte à côte (ex. « obscure clarté ») ?", ["L'oxymore", "La comparaison", "La gradation", "L'allitération"], 0, "L'oxymore réunit deux termes opposés dans un même groupe nominal."]
         ],
         grammaire: [
-          ["Par quel mot est introduite une proposition subordonnée relative ?", ["Un pronom relatif (qui, que, quoi, dont, où...)", "Une conjonction de coordination", "Un adverbe de négation", "Un article défini"], 0],
-          ["Dans un récit au passé, quel temps exprime une action soudaine de premier plan ?", ["Le passé simple", "L'imparfait", "Le futur antérieur", "Le subjonctif présent"], 0],
-          ["Quel temps exprime une description ou une habitude dans le passé ?", ["L'imparfait", "Le passé simple", "Le futur simple", "L'impératif"], 0]
+          ["Par quel mot est introduite une proposition subordonnée relative ?", ["Un pronom relatif (qui, que, quoi, dont, où...)", "Une conjonction de coordination", "Un adverbe de négation", "Un article défini"], 0, "La subordonnée relative complète un nom (antécédent) et commence par un pronom relatif."],
+          ["Quelles sont les sept conjonctions de coordination ?", ["Mais, ou, et, donc, or, ni, car", "Qui, que, quoi, dont, où", "Je, tu, il, nous, vous, ils", "Dans, par, pour, en, vers, avec, sans"], 0, "« Mais, ou, et, donc, or, ni, car » relient deux mots ou propositions de même fonction."]
+        ],
+        conjugaison: [
+          ["Dans un récit au passé, quel temps exprime une action soudaine de premier plan ?", ["Le passé simple", "L'imparfait", "Le futur antérieur", "Le conditionnel présent"], 0, "Le passé simple fait avancer l'action principale, tandis que l'imparfait plante le décor."],
+          ["Quel mode utilise-t-on après « Il faut que... » ?", ["Le subjonctif", "L'indicatif", "L'impératif", "Le participe"], 0, "Les verbes exprimant la nécessité, le souhait ou le doute se construisent avec le subjonctif."]
+        ],
+        redaction: [
+          ["Que faut-il vérifier en priorité lors d'un exercice de réécriture au Brevet ?", ["Tous les accords (verbes, adjectifs, participes passés) et pronoms", "Uniquement la ponctuation finale", "La taille de l'écriture", "Le nombre de lignes"], 0, "Changer le temps ou la personne modifie les terminaisons verbales, les pronoms et parfois les accords des participes passés."]
         ],
         thales: [
-          ["Quelle condition est indispensable pour appliquer le théorème de Thalès ?", ["Deux droites parallèles coupant deux droites sécantes", "Un angle droit obligatoire", "Un triangle équilatéral", "Un cercle circonscrit"], 0],
-          ["Si (BC) // (MN) avec A sommet commun, quelle égalité est vraie ?", ["AM / AB = AN / AC = MN / BC", "AM + AB = AN + AC", "AB² = AC² + BC²", "AM × AB = AN × AC"], 0],
-          ["À quoi sert la contraposée du théorème de Thalès ?", ["À prouver que deux droites ne sont pas parallèles", "À calculer l'aire d'un disque", "À mesurer un angle en degrés", "À trouver le volume d'un cône"], 0]
+          ["Quelle condition est indispensable pour appliquer le théorème de Thalès ?", ["Deux droites parallèles coupant deux droites sécantes", "Un angle droit obligatoire", "Un triangle équilatéral", "Un cercle circonscrit"], 0, "Sans droites parallèles, les rapports de longueurs ne sont pas égaux."],
+          ["Si (BC) // (MN) avec A sommet commun, quelle égalité est vraie ?", ["AM / AB = AN / AC = MN / BC", "AM + AB = AN + AC", "AB² = AC² + BC²", "AM × AB = AN × AC"], 0, "Les longueurs du petit triangle AMN sont proportionnelles à celles du grand triangle ABC."],
+          ["À quoi sert la contraposée du théorème de Thalès ?", ["À prouver que deux droites ne sont pas parallèles", "À calculer l'aire d'un disque", "À mesurer un angle en degrés", "À trouver le volume d'un cône"], 0, "Si les rapports AM/AB et AN/AC ne sont pas égaux, alors les droites (MN) et (BC) ne sont pas parallèles."]
         ],
         pythagore_trigo: [
-          ["Dans un triangle ABC rectangle en C, quelle est l'égalité de Pythagore ?", ["AB² = AC² + BC²", "AC² = AB² + BC²", "BC² = AB² + AC²", "AB = AC + BC"], 0],
-          ["Dans un triangle rectangle, que vaut le cosinus d'un angle aigu ?", ["Côté adjacent / Hypoténuse", "Côté opposé / Hypoténuse", "Côté opposé / Côté adjacent", "Hypoténuse / Côté opposé"], 0],
-          ["Que vaut le sinus d'un angle aigu dans un triangle rectangle ?", ["Côté opposé / Hypoténuse", "Côté adjacent / Hypoténuse", "Côté adjacent / Côté opposé", "Hypoténuse / Côté adjacent"], 0]
+          ["Dans un triangle ABC rectangle en C, quelle est l'égalité de Pythagore ?", ["AB² = AC² + BC²", "AC² = AB² + BC²", "BC² = AB² + AC²", "AB = AC + BC"], 0, "Le côté opposé à l'angle droit C est l'hypoténuse AB : le carré de l'hypoténuse vaut la somme des carrés des deux autres côtés."],
+          ["Dans un triangle rectangle, que vaut le cosinus d'un angle aigu ?", ["Côté adjacent / Hypoténuse", "Côté opposé / Hypoténuse", "Côté opposé / Côté adjacent", "Hypoténuse / Côté opposé"], 0, "Moyen mnémotechnique CAH : Cosinus = Adjacent / Hypoténuse."],
+          ["Que vaut le sinus d'un angle aigu dans un triangle rectangle ?", ["Côté opposé / Hypoténuse", "Côté adjacent / Hypoténuse", "Côté adjacent / Côté opposé", "Hypoténuse / Côté adjacent"], 0, "Moyen mnémotechnique SOH : Sinus = Opposé / Hypoténuse."]
         ],
         homothetie_solides: [
-          ["Dans un agrandissement de rapport k, par combien sont multipliées les aires ?", ["k²", "k", "k³", "2k"], 0],
-          ["Dans un agrandissement de rapport k, par combien sont multipliés les volumes ?", ["k³", "k²", "k", "3k"], 0],
-          ["Quelle est la formule du volume d'un cylindre de rayon r et hauteur h ?", ["π × r² × h", "2 × π × r × h", "(4/3) × π × r³", "r × h"], 0]
+          ["Dans un agrandissement de rapport k, par combien sont multipliées les aires ?", ["k²", "k", "k³", "2k"], 0, "Les longueurs sont multipliées par |k|, les aires par k² et les volumes par k³."],
+          ["Dans un agrandissement de rapport k, par combien sont multipliés les volumes ?", ["k³", "k²", "k", "3k"], 0, "Un volume a trois dimensions : il est donc multiplié par k × k × k = k³."],
+          ["Quelle est la formule du volume d'un cylindre de rayon r et hauteur h ?", ["π × r² × h", "2 × π × r × h", "(4/3) × π × r³", "r × h"], 0, "Le volume d'un cylindre est l'aire de sa base circulaire (π × r²) multipliée par sa hauteur h."]
+        ],
+        calcul_equations: [
+          ["Quelle est la forme développée de (a + b)(a - b) ?", ["a² - b²", "a² + b²", "a² - 2ab + b²", "2a - 2b"], 0, "C'est l'identité remarquable de la différence de deux carrés : (a + b)(a - b) = a² - b²."],
+          ["Quelles sont les solutions de l'équation (x - 3)(x + 5) = 0 ?", ["x = 3 ou x = -5", "x = -3 ou x = 5", "x = 15 uniquement", "x = 0 uniquement"], 0, "Un produit est nul si l'un de ses facteurs est nul : x - 3 = 0 donne x = 3, et x + 5 = 0 donne x = -5."]
+        ],
+        fonctions_stats: [
+          ["Quelle fonction modélise une situation de proportionnalité ?", ["Une fonction linéaire f(x) = ax", "Une fonction constante f(x) = b", "Une fonction carrée f(x) = x²", "Une fonction inverse"], 0, "Une fonction linéaire f(x) = ax passe par l'origine (0 ; 0) et traduit la proportionnalité."],
+          ["Comment trouve-t-on la médiane d'une série statistique ?", ["On range les valeurs dans l'ordre croissant et on prend la valeur centrale", "On additionne tout et on divise par l'effectif", "On soustrait la plus petite valeur à la plus grande", "On prend toujours la première valeur"], 0, "La médiane partage la série ordonnée en deux groupes de même effectif (50 % en dessous, 50 % au-dessus)."]
         ]
       };
 
@@ -1202,33 +1532,33 @@
         const qTitle = count > shuffledPool.length && i >= shuffledPool.length
           ? `[Série ${Math.floor(i / shuffledPool.length) + 1}] ${item[0]}`
           : item[0];
-        list.push(shuffleQuestionChoices(qTitle, item[1], item[2]));
+        list.push(shuffleQuestionChoices(qTitle, item[1], item[2], item[3]));
       }
       return list;
     }
 
-    // Banque de 100 questions variées de Culture Générale (choix mélangés à chaque tirage)
+    // Banque de 100 questions variées de Culture Générale avec explications
     const CULTURE_100_RAW = [
-      ["Quelle est la capitale de la France ?", ["Paris", "Lyon", "Marseille", "Lille"], 0],
-      ["En quelle année a eu lieu l'armistice de la 1ère Guerre mondiale ?", ["1918", "1914", "1945", "1789"], 0],
-      ["Quelle planète est la plus proche du Soleil ?", ["Mercure", "Mars", "Jupiter", "Saturne"], 0],
-      ["Combien y a-t-il de départements en France métropolitaine (Corse incluse) ?", ["96", "101", "83", "75"], 0],
-      ["Quel océan borde les côtes ouest de la France ?", ["L'océan Atlantique", "L'océan Indien", "L'océan Pacifique", "L'océan Arctique"], 0],
-      ["Quel est le symbole chimique de l'eau ?", ["H2O", "CO2", "O2", "NaCl"], 0],
-      ["Qui a écrit Les Misérables ?", ["Victor Hugo", "Émile Zola", "Molière", "Albert Camus"], 0],
-      ["Quel est le plus long fleuve de France ?", ["La Loire", "La Seine", "Le Rhône", "La Garonne"], 0],
-      ["En quelle année a eu lieu la Révolution française (prise de la Bastille) ?", ["1789", "1815", "1848", "1914"], 0],
-      ["Quel est le plus grand océan du monde ?", ["L'océan Pacifique", "L'océan Atlantique", "L'océan Indien", "L'océan Arctique"], 0],
-      ["Combien de côtés possède un hexagone ?", ["6", "5", "7", "8"], 0],
-      ["Qui a peint La Joconde ?", ["Léonard de Vinci", "Pablo Picasso", "Claude Monet", "Vincent van Gogh"], 0],
-      ["Quelle est la capitale de l'Italie ?", ["Rome", "Milan", "Naples", "Venise"], 0],
-      ["Quelle est la vitesse approximative de la lumière dans le vide ?", ["300 000 km/s", "340 m/s", "3 000 km/h", "30 000 km/s"], 0],
-      ["Quel gaz les plantes absorbent-elles lors de la photosynthèse ?", ["Le dioxyde de carbone (CO2)", "Le diazote", "L'hélium", "Le méthane"], 0],
-      ["Quelle est la capitale de l'Espagne ?", ["Madrid", "Barcelone", "Séville", "Valence"], 0],
-      ["Combien y a-t-il de continents sur Terre selon le modèle classique à 6 ?", ["6", "4", "8", "3"], 0],
-      ["Quel instrument mesure la température ?", ["Le thermomètre", "Le baromètre", "L'anémomètre", "Le voltmètre"], 0],
-      ["Quelle est la capitale du Royaume-Uni ?", ["Londres", "Manchester", "Édimbourg", "Dublin"], 0],
-      ["Quel animal est le symbole de la République française ?", ["Le coq", "L'aigle", "Le lion", "L'ours"], 0]
+      ["Quelle est la capitale de la France ?", ["Paris", "Lyon", "Marseille", "Lille"], 0, "Paris est la capitale politique et administrative de la France."],
+      ["En quelle année a eu lieu l'armistice de la 1ère Guerre mondiale ?", ["1918", "1914", "1945", "1789"], 0, "L'armistice de Rethondes a été signé le 11 novembre 1918."],
+      ["Quelle planète est la plus proche du Soleil ?", ["Mercure", "Mars", "Jupiter", "Saturne"], 0, "L'ordre depuis le Soleil est : Mercure, Vénus, Terre, Mars, Jupiter, Saturne, Uranus, Neptune."],
+      ["Combien y a-t-il de départements en France métropolitaine (Corse incluse) ?", ["96", "101", "83", "75"], 0, "La France compte 96 départements en métropole et 5 départements d'outre-mer (101 au total)."],
+      ["Quel océan borde les côtes ouest de la France ?", ["L'océan Atlantique", "L'océan Indien", "L'océan Pacifique", "L'océan Arctique"], 0, "La façade ouest de la France donne sur l'océan Atlantique."],
+      ["Quel est le symbole chimique de l'eau ?", ["H2O", "CO2", "O2", "NaCl"], 0, "Une molécule d'eau est composée de deux atomes d'hydrogène (H) et un atome d'oxygène (O)."],
+      ["Qui a écrit Les Misérables ?", ["Victor Hugo", "Émile Zola", "Molière", "Albert Camus"], 0, "Victor Hugo publie le roman Les Misérables en 1862."],
+      ["Quel est le plus long fleuve de France ?", ["La Loire", "La Seine", "Le Rhône", "La Garonne"], 0, "La Loire mesure environ 1 006 km et se jette dans l'océan Atlantique."],
+      ["En quelle année a eu lieu la prise de la Bastille ?", ["1789", "1815", "1848", "1914"], 0, "La prise de la Bastille le 14 juillet 1789 marque un tournant de la Révolution française."],
+      ["Quel est le plus grand océan du monde ?", ["L'océan Pacifique", "L'océan Atlantique", "L'océan Indien", "L'océan Arctique"], 0, "L'océan Pacifique couvre environ un tiers de la surface de la Terre."],
+      ["Combien de côtés possède un hexagone ?", ["6", "5", "7", "8"], 0, "Le préfixe grec « hexa » signifie six (comme la forme de la France métropolitaine)."],
+      ["Qui a peint La Joconde ?", ["Léonard de Vinci", "Pablo Picasso", "Claude Monet", "Vincent van Gogh"], 0, "Léonard de Vinci a peint La Joconde au début du XVIe siècle (exposée au Louvre)."],
+      ["Quelle est la capitale de l'Italie ?", ["Rome", "Milan", "Naples", "Venise"], 0, "Rome est la capitale de l'Italie."],
+      ["Quelle est la vitesse approximative de la lumière dans le vide ?", ["300 000 km/s", "340 m/s", "3 000 km/h", "30 000 km/s"], 0, "La lumière voyage à environ 300 000 km/s (contre 340 m/s pour le son dans l'air)."],
+      ["Quel gaz les plantes absorbent-elles lors de la photosynthèse ?", ["Le dioxyde de carbone (CO2)", "Le diazote", "L'hélium", "Le méthane"], 0, "Grâce à la lumière, les plantes absorbent du CO2 et rejettent du dioxygène (O2)."],
+      ["Quelle est la capitale de l'Espagne ?", ["Madrid", "Barcelone", "Séville", "Valence"], 0, "Madrid est située au centre de l'Espagne et en est la capitale."],
+      ["Combien y a-t-il de continents sur Terre selon le modèle classique à 6 ?", ["6", "4", "8", "3"], 0, "Afrique, Amérique, Antarctique, Asie, Europe et Océanie."],
+      ["Quel instrument mesure la pression atmosphérique ?", ["Le baromètre", "Le thermomètre", "L'anémomètre", "Le voltmètre"], 0, "Le baromètre mesure la pression de l'air (en hectopascals), utile pour la météo."],
+      ["Quelle est la capitale du Royaume-Uni ?", ["Londres", "Manchester", "Édimbourg", "Dublin"], 0, "Londres est la capitale du Royaume-Uni."],
+      ["Quel animal est l'emblème traditionnel de la République française ?", ["Le coq", "L'aigle", "Le lion", "L'ours"], 0, "Le coq gaulois est un symbole historique de la France."]
     ];
 
     const CULTURE_100 = Array.from({ length: 100 }, (_, idx) => {
@@ -1236,11 +1566,12 @@
       return {
         q: `Culture G #${idx + 1} — ${base[0]}`,
         choices: base[1],
-        answer: base[2]
+        answer: base[2],
+        explanation: base[3]
       };
     });
 
-    // ---------------- 4. NAVIGATION ----------------
+    // ---------------- 6. NAVIGATION ----------------
     document.querySelectorAll(".tab-item[data-tab]").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".tab-item[data-tab]").forEach((b) => b.classList.remove("active"));
@@ -1261,7 +1592,7 @@
       document.getElementById("intro-screen").classList.remove("hidden");
     });
 
-    // ---------------- 5. COURS & SCHÉMAS ----------------
+    // ---------------- 7. COURS & SCHÉMAS ----------------
     let currentCoursTheme = "histoire";
     let currentCoursSub = "ww1";
 
@@ -1304,7 +1635,7 @@
       renderQuizCards();
     });
 
-    // ---------------- 6. QUIZ PAR THÈME (RÉPONSES MÉLANGÉES) ----------------
+    // ---------------- 8. MOTEUR DE QUIZ PLEIN ÉCRAN + EXPLICATIONS ----------------
     let currentQuizTheme = "histoire";
     let currentQuizSub = "ww1";
     let selectedQuizCount = 10;
@@ -1346,61 +1677,88 @@
       });
     });
 
-    function runQuizEngine(containerId, questions) {
-      const container = document.getElementById(containerId);
+    const fsModal = document.getElementById("fullscreen-quiz-modal");
+    const fsTitle = document.getElementById("fs-quiz-title");
+    const fsMeta = document.getElementById("fs-quiz-meta");
+    const fsFill = document.getElementById("fs-progress-fill");
+    const fsBody = document.getElementById("fs-quiz-body");
+
+    document.getElementById("close-fs-quiz-btn").addEventListener("click", () => {
+      fsModal.classList.remove("open");
+    });
+
+    function openFullscreenQuiz(title, questions, restartCallback) {
+      fsTitle.textContent = title;
+      fsModal.classList.add("open");
       let index = 0;
       let score = 0;
 
       function renderQuestion() {
+        const pct = Math.round((index / questions.length) * 100);
+        fsFill.style.width = `${pct}%`;
+
         if (index >= questions.length) {
-          container.innerHTML = `
-            <div style="background:var(--bg-soft); padding:14px; border-radius:12px;">
-              <h3>Quiz terminé !</h3>
-              <p style="margin:6px 0 12px;">Score : <strong>${score} / ${questions.length}</strong></p>
-              <button class="btn" id="retry-btn-${containerId}">Rejouer</button>
+          fsFill.style.width = "100%";
+          fsMeta.textContent = `Terminé • Score : ${score} / ${questions.length}`;
+          fsBody.innerHTML = `
+            <div class="panel" style="text-align:center; padding:22px 16px;">
+              <div style="font-size:2.4rem; margin-bottom:8px;">🐷🎉</div>
+              <h3>Quiz terminé, Elliot !</h3>
+              <p style="margin:10px 0 18px; font-size:1.1rem;">Ton score : <strong>${score} / ${questions.length}</strong></p>
+              <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+                <button class="btn" id="fs-replay-btn">Refaire le quiz</button>
+                <button class="btn secondary" id="fs-exit-btn">Retour aux thèmes</button>
+              </div>
             </div>
           `;
-          document.getElementById(`retry-btn-${containerId}`).onclick = () => {
-            index = 0;
-            score = 0;
-            renderQuestion();
-          };
+          document.getElementById("fs-replay-btn").onclick = restartCallback;
+          document.getElementById("fs-exit-btn").onclick = () => fsModal.classList.remove("open");
           return;
         }
+
         const item = questions[index];
-        container.innerHTML = `
-          <div style="margin-bottom:8px; font-size:0.84rem; color:var(--cream-muted);">Question ${index + 1}/${questions.length} • Score : ${score}</div>
-          <h3 style="font-size:1rem; margin-bottom:10px;">${item.q}</h3>
-          <div id="choices-${containerId}"></div>
-          <div id="fb-${containerId}" style="margin-top:8px;"></div>
+        fsMeta.textContent = `Question ${index + 1} / ${questions.length} • Score : ${score}`;
+        fsBody.innerHTML = `
+          <h3 style="font-size:1.08rem; margin-bottom:14px;">${item.q}</h3>
+          <div id="fs-choices"></div>
+          <div id="fs-feedback"></div>
         `;
-        const box = document.getElementById(`choices-${containerId}`);
+
+        const box = document.getElementById("fs-choices");
         item.choices.forEach((c, idx) => {
           const btn = document.createElement("button");
           btn.className = "choice-btn";
           btn.textContent = c;
           btn.onclick = () => {
             box.querySelectorAll(".choice-btn").forEach((b) => (b.disabled = true));
-            const fb = document.getElementById(`fb-${containerId}`);
+            const fb = document.getElementById("fs-feedback");
+
             if (idx === item.answer) {
               btn.classList.add("correct");
               score++;
-              fb.innerHTML = `<span style="color:var(--ok); font-weight:600;">Exact !</span>`;
+              fsMeta.textContent = `Question ${index + 1} / ${questions.length} • Score : ${score}`;
+              fb.innerHTML = `<div style="color:var(--ok); font-weight:700; margin-top:8px;">✅ Bonne réponse !</div>`;
             } else {
               btn.classList.add("wrong");
               box.querySelectorAll(".choice-btn")[item.answer].classList.add("correct");
-              fb.innerHTML = `<span style="color:var(--err); font-weight:600;">Bonne réponse : ${item.choices[item.answer]}</span>`;
+              fb.innerHTML = `
+                <div style="color:var(--err); font-weight:700; margin-top:8px;">❌ Réponse fausse</div>
+                <div class="explain-box">
+                  <strong>Bonne réponse :</strong> ${item.choices[item.answer]}<br/>
+                  <span style="color:var(--text-muted);">${item.explanation || "Relis la fiche de cours correspondante pour mémoriser ce point."}</span>
+                </div>
+              `;
             }
+
             const nextBtn = document.createElement("button");
             nextBtn.className = "btn";
-            nextBtn.style.marginTop = "10px";
+            nextBtn.style.marginTop = "14px";
             nextBtn.style.width = "100%";
-            nextBtn.textContent = index + 1 === questions.length ? "Voir le score" : "Suivante →";
+            nextBtn.textContent = index + 1 === questions.length ? "Voir mon résultat" : "Question suivante →";
             nextBtn.onclick = () => {
               index++;
               renderQuestion();
             };
-            fb.appendChild(document.createElement("br"));
             fb.appendChild(nextBtn);
           };
           box.appendChild(btn);
@@ -1410,11 +1768,15 @@
       renderQuestion();
     }
 
-    document.getElementById("start-theme-quiz-btn").addEventListener("click", () => {
-      runQuizEngine("theme-quiz-area", buildSubthemeQuestions(currentQuizSub, selectedQuizCount));
-    });
+    function launchThemeQuiz() {
+      const subTitle = THEMES[currentQuizTheme].subthemes[currentQuizSub].title;
+      const qs = buildSubthemeQuestions(currentQuizSub, selectedQuizCount);
+      openFullscreenQuiz(subTitle, qs, launchThemeQuiz);
+    }
 
-    // ---------------- 7. CULTURE GÉNÉRALE 100 (CHOIX MÉLANGÉS) ----------------
+    document.getElementById("start-theme-quiz-btn").addEventListener("click", launchThemeQuiz);
+
+    // ---------------- 9. CULTURE GÉNÉRALE 100 (PLEIN ÉCRAN + EXPLICATIONS) ----------------
     let selectedCgCount = 10;
     document.querySelectorAll(".cg-count-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -1424,16 +1786,17 @@
       });
     });
 
-    function startCultureQuiz() {
+    function launchCultureQuiz() {
       const picked = [...CULTURE_100]
         .sort(() => Math.random() - 0.5)
         .slice(0, selectedCgCount)
-        .map((item) => shuffleQuestionChoices(item.q, item.choices, item.answer));
-      runQuizEngine("cg-quiz-area", picked);
+        .map((item) => shuffleQuestionChoices(item.q, item.choices, item.answer, item.explanation));
+      openFullscreenQuiz(`Culture Générale (${selectedCgCount} Q)`, picked, launchCultureQuiz);
     }
-    document.getElementById("start-cg-quiz-btn").addEventListener("click", startCultureQuiz);
 
-    // ---------------- 8. JEU COCHON VS PIZZAS (RETINA + DELTA-TIME ULTRA FLUIDE) ----------------
+    document.getElementById("start-cg-quiz-btn").addEventListener("click", launchCultureQuiz);
+
+    // ---------------- 10. JEU COCHON VS PIZZAS (RETINA + DELTA-TIME FLUIDE) ----------------
     const touchZone = document.getElementById("game-touch-zone");
     const canvas = document.getElementById("pizza-game");
     const ctx = canvas.getContext("2d");
@@ -1462,7 +1825,7 @@
     ];
     let score = 0;
     let bestScore = Number(localStorage.getItem("elliot_pizza_best_ios") || 0);
-    let speed = 250; // pixels par seconde
+    let speed = 250;
     let spawnDist = 260;
     let gameOver = false;
     let jumpHeld = false;
@@ -1496,9 +1859,7 @@
 
     function endJump() {
       jumpHeld = false;
-      if (pig.vy < -220) {
-        pig.vy = -220;
-      }
+      if (pig.vy < -220) pig.vy = -220;
     }
 
     touchZone.addEventListener("touchstart", startJump, { passive: false });
@@ -1516,7 +1877,6 @@
         ctx.rotate(Math.max(-0.28, Math.min(0.28, p.vy * 0.0005)));
       }
 
-      // Pattes animées
       const legSwing = p.jumping ? 5 : Math.sin(p.runPhase) * 6;
       ctx.strokeStyle = "#4d231e";
       ctx.lineWidth = 3;
@@ -1528,14 +1888,12 @@
       ctx.lineTo(8 + legSwing, 18);
       ctx.stroke();
 
-      // Tire-bouchon
       ctx.strokeStyle = "#e47b8e";
       ctx.lineWidth = 2.2;
       ctx.beginPath();
       ctx.arc(-20, -2, 4, 0, Math.PI * 1.65);
       ctx.stroke();
 
-      // Corps
       ctx.fillStyle = "#f8aebc";
       ctx.strokeStyle = "#4d231e";
       ctx.lineWidth = 2;
@@ -1544,7 +1902,6 @@
       ctx.fill();
       ctx.stroke();
 
-      // Oreille
       ctx.fillStyle = "#f497a9";
       ctx.beginPath();
       ctx.moveTo(6, -10);
@@ -1554,14 +1911,12 @@
       ctx.fill();
       ctx.stroke();
 
-      // Groin
       ctx.fillStyle = "#e47b8e";
       ctx.beginPath();
       ctx.ellipse(17, 2, 5.5, 4.5, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
-      // Oeil
       ctx.fillStyle = "#22110d";
       ctx.beginPath();
       ctx.arc(10, -4, 2.3, 0, Math.PI * 2);
@@ -1573,7 +1928,6 @@
     function drawDetailedPizza(ctx, pz) {
       ctx.save();
       ctx.translate(pz.x, pz.y);
-      // Croûte dorée
       ctx.fillStyle = "#e59a4c";
       ctx.strokeStyle = "#5c2c0e";
       ctx.lineWidth = 1.8;
@@ -1582,7 +1936,6 @@
       ctx.fill();
       ctx.stroke();
 
-      // Sauce tomate & fromage
       ctx.fillStyle = "#d13b27";
       ctx.beginPath();
       ctx.arc(0, 0, pz.r * 0.78, 0, Math.PI * 2);
@@ -1593,7 +1946,6 @@
       ctx.arc(0, 0, pz.r * 0.66, 0, Math.PI * 2);
       ctx.fill();
 
-      // Rondelles de pepperoni
       ctx.fillStyle = "#b8291c";
       [
         [-5, -4],
@@ -1613,14 +1965,12 @@
 
       ctx.clearRect(0, 0, logicalW, logicalH);
 
-      // Ciel chaud marron/caramel
       const sky = ctx.createLinearGradient(0, 0, 0, groundY);
       sky.addColorStop(0, "#26160e");
       sky.addColorStop(1, "#3d2417");
       ctx.fillStyle = sky;
       ctx.fillRect(0, 0, logicalW, groundY);
 
-      // Nuages doux en arrière-plan
       clouds.forEach((cl) => {
         if (!gameOver) cl.x -= speed * 0.16 * dt;
         if (cl.x < -60) cl.x = logicalW + 50;
@@ -1632,7 +1982,6 @@
         ctx.fill();
       });
 
-      // Sol texturé
       ctx.fillStyle = "#5c3621";
       ctx.fillRect(0, groundY, logicalW, logicalH - groundY);
       ctx.fillStyle = "#e0985d";
@@ -1650,7 +1999,6 @@
           document.getElementById("game-best").textContent = bestScore;
         }
 
-        // Physique du saut
         const gravity = jumpHeld && pig.vy < 0 ? 1150 : 1650;
         pig.vy += gravity * dt;
         pig.y += pig.vy * dt;
@@ -1662,7 +2010,6 @@
           pig.jumping = false;
         }
 
-        // Apparition espacée des pizzas
         spawnDist -= speed * dt;
         if (spawnDist <= 0) {
           pizzas.push({ x: logicalW + 22, y: groundY - 16, r: 16 });
@@ -1677,7 +2024,6 @@
             pizzas.splice(i, 1);
             continue;
           }
-          // Hitbox précise et juste
           const hit =
             pig.x + pig.w - 6 > pz.x - pz.r + 4 &&
             pig.x + 6 < pz.x + pz.r - 4 &&
@@ -1701,7 +2047,7 @@
       requestAnimationFrame(gameLoop);
     }
 
-    // ---------------- 9. ESPACE POSE TA QUESTION ----------------
+    // ---------------- 11. ESPACE POSE TA QUESTION ----------------
     const qaForm = document.getElementById("qa-form");
     const qaInput = document.getElementById("qa-input");
     const qaLog = document.getElementById("qa-log");
@@ -1714,7 +2060,9 @@
       if (q.includes("hitler") || q.includes("nuremberg") || q.includes("cristal")) return "Hitler installe le IIIe Reich dès 1933 : lois de Nuremberg (1935), Nuit de cristal (nov. 1938), SS/Gestapo et camps de concentration.";
       if (q.includes("thal")) return "Avec deux droites sécantes coupées par deux parallèles (BC)//(MN) : AM/AB = AN/AC = MN/BC.";
       if (q.includes("pythagore")) return "Dans un triangle rectangle en C : AB² = AC² + BC².";
-      return `Bonne question sur « ${qText} » ! Consulte l'onglet Leçons ou lance un quiz de 10, 15 ou 20 questions.`;
+      if (q.includes("métaphore") || q.includes("comparaison")) return "La comparaison utilise un mot-outil (comme, tel...), tandis que la métaphore rapproche deux éléments sans outil.";
+      if (q.includes("aire urbaine") || q.includes("métropolisation")) return "Une aire urbaine regroupe un pôle urbain (ville-centre + banlieue) et sa couronne périurbaine.";
+      return `Bonne question sur « ${qText} » ! Consulte la leçon correspondante dans l'onglet Leçons ou lance un quiz plein écran.`;
     }
 
     qaForm.addEventListener("submit", (e) => {
@@ -1739,8 +2087,8 @@
     resizeGameCanvas();
     renderCoursCards();
     renderQuizCards();
-    startCultureQuiz();
     requestAnimationFrame(gameLoop);
   </script>
 </body>
 </html>
+
