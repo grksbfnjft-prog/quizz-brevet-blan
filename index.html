@@ -291,6 +291,33 @@
       padding-left: 18px;
     }
 
+    .verb-table-wrap {
+      overflow-x: auto;
+      margin: 8px 0 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .verb-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+    }
+
+    .verb-table th, .verb-table td {
+      padding: 6px 7px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .verb-table th {
+      background: var(--bg-soft);
+      color: var(--accent-bright);
+      position: sticky;
+      top: 0;
+    }
+
     .quiz-controls {
       display: flex;
       flex-wrap: wrap;
@@ -551,7 +578,7 @@
     <canvas id="intro-canvas" width="280" height="250"></canvas>
     <h1 class="intro-title">Salut Elliot !</h1>
     <p class="intro-sub">
-      Histoire, Géographie, EMC, Technologie, Allemand, Français, Maths, Sciences Physiques &amp; SVT (Microbes, Immunité, LT tueurs, Prévention &amp; Lexique).
+      Révisions 3ème avec tes leçons complètes de Maths, Sciences Physiques, Technologie, EMC, Français, Allemand, Géographie et SVT.
     </p>
     <button class="btn" id="enter-app-btn">Entrer dans l'application</button>
   </div>
@@ -572,7 +599,7 @@
         </svg>
         <div>
           <h1>Brevet 3ème — Elliot</h1>
-          <span>Histoire • Géo • EMC • Techno • DE • FR • Maths • PC • SVT</span>
+          <span>Maths • Physique • Techno • EMC • Français • Allemand • Géo • SVT</span>
         </div>
       </div>
       <div class="header-actions">
@@ -588,7 +615,7 @@
 
       <div class="panel">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-          <h2 id="cours-active-title">Histoire</h2>
+          <h2 id="cours-active-title">Maths</h2>
           <button class="btn secondary mini-btn" id="jump-to-quiz-btn">Quiz →</button>
         </div>
         <div class="subtheme-bar" id="cours-subtheme-tabs"></div>
@@ -676,7 +703,7 @@
         <h2>Pose ta question</h2>
         <div class="qa-log" id="qa-log">
           <div class="msg bot">
-            Salut Elliot ! Pose-moi une question sur les Sciences Physiques (pH, ions H⁺ et OH⁻, atome, ions) ou la SVT (lymphocytes T tueurs / « baiser de la mort », asepsie, antisepsie, vaccination, mémoire immunitaire, lexique).
+            Salut Elliot ! Pose-moi une question sur tes leçons de Maths, Sciences Physiques, Technologie, EMC, Français, Allemand, Géographie ou SVT.
           </div>
         </div>
         <form class="qa-form" id="qa-form">
@@ -1142,27 +1169,965 @@
     }
     animateIntro();
 
+    const GERMAN_VERBS_ROWS = [
+      ["anfangen", "*fängt an", "fing an", "hat angefangen", "commencer"],
+      ["aufstehen", "steht auf", "stand auf", "ist aufgestanden", "se lever"],
+      ["ausleihen", "leiht aus", "lieh aus", "hat ausgeliehen", "emprunter"],
+      ["befehlen", "*befiehlt", "befahl", "hat befohlen", "ordonner"],
+      ["bekommen", "bekommt", "bekam", "hat bekommen", "recevoir"],
+      ["beginnen", "beginnt", "begann", "hat begonnen", "commencer"],
+      ["bewerben (sich)", "*bewirbt sich", "bewarb sich", "hat sich beworben", "postuler"],
+      ["biegen", "biegt", "bog", "hat gebogen", "tourner"],
+      ["bieten", "bietet", "bot", "hat geboten", "offrir"],
+      ["bitten", "bittet", "bat", "hat gebeten", "prier, demander"],
+      ["bleiben", "bleibt", "blieb", "ist geblieben", "rester"],
+      ["brechen", "*bricht", "brach", "hat gebrochen", "casser"],
+      ["bringen", "bringt", "brachte", "hat gebracht", "apporter"],
+      ["denken", "denkt", "dachte", "hat gedacht", "penser"],
+      ["empfehlen", "*empfiehlt", "empfahl", "hat empfohlen", "recommander"],
+      ["entscheiden", "entscheidet", "entschied", "hat entschieden", "décider"],
+      ["essen", "*isst", "aß", "hat gegessen", "manger"],
+      ["fahren", "*fährt", "fuhr", "ist gefahren", "aller (en véhicule)"],
+      ["fallen", "*fällt", "fiel", "ist gefallen", "tomber"],
+      ["finden", "findet", "fand", "hat gefunden", "trouver / chercher"],
+      ["fliegen", "fliegt", "flog", "ist geflogen", "voler"],
+      ["fliehen", "flieht", "floh", "ist geflohen", "fuir"],
+      ["fließen", "fließt", "floss", "ist geflossen", "couler"],
+      ["fressen", "*frisst", "fraß", "hat gefressen", "manger (animaux)"],
+      ["frieren", "friert", "fror", "hat gefroren", "geler, avoir froid"],
+      ["geben", "*gibt", "gab", "hat gegeben", "donner"],
+      ["gefallen", "*gefällt", "gefiel", "hat gefallen", "plaire"],
+      ["gehen", "geht", "ging", "ist gegangen", "aller"],
+      ["gelingen", "gelingt (mir)", "gelang (mir)", "ist (mir) gelungen", "réussir"],
+      ["genießen", "genießt", "genoss", "hat genossen", "profiter de"],
+      ["geschehen", "*geschieht", "geschah", "ist geschehen", "se passer, arriver"],
+      ["gewinnen", "gewinnt", "gewann", "hat gewonnen", "gagner"],
+      ["halten", "*hält", "hielt", "hat gehalten", "s'arrêter, tenir"],
+      ["hängen", "hängt", "hing", "hat gehangen", "être accroché"],
+      ["heißen", "heißt", "hieß", "hat geheißen", "s'appeler"],
+      ["helfen", "*hilft", "half", "hat geholfen", "aider"],
+      ["kennen", "kennt", "kannte", "hat gekannt", "connaître"],
+      ["kommen", "kommt", "kam", "ist gekommen", "venir"],
+      ["laden", "*lädt", "lud", "hat geladen", "charger"],
+      ["lassen", "*lässt", "ließ", "hat gelassen", "laisser"],
+      ["laufen", "*läuft", "lief", "ist gelaufen", "courir"],
+      ["leiden", "leidet", "litt", "hat gelitten", "souffrir"],
+      ["lesen", "*liest", "las", "hat gelesen", "lire"],
+      ["liegen", "liegt", "lag", "hat gelegen", "être couché"],
+      ["lügen", "lügt", "log", "hat gelogen", "mentir"],
+      ["messen", "*misst", "maß", "hat gemessen", "mesurer"],
+      ["nehmen", "*nimmt", "nahm", "hat genommen", "prendre"],
+      ["nennen", "nennt", "nannte", "hat genannt", "nommer"],
+      ["pfeifen", "pfeift", "pfiff", "hat gepfiffen", "siffler"],
+      ["raten", "*rät", "riet", "hat geraten", "conseiller, deviner"],
+      ["reiten", "reitet", "ritt", "ist geritten", "faire du cheval"],
+      ["rufen", "ruft", "rief", "hat gerufen", "appeler"],
+      ["scheinen", "scheint", "schien", "hat geschienen", "sembler, briller"],
+      ["schießen", "schießt", "schoß", "hat geschossen", "tirer, shooter"],
+      ["schlafen", "*schläft", "schlief", "hat geschlafen", "dormir"],
+      ["schlagen", "*schlägt", "schlug", "hat geschlagen", "frapper"],
+      ["schließen", "schließt", "schloss", "hat geschlossen", "fermer"],
+      ["schneiden", "schneidet", "schnitt", "hat geschnitten", "couper"],
+      ["schreiben", "schreibt", "schrieb", "hat geschrieben", "écrire"],
+      ["schreien", "schreit", "schrie", "hat geschrien", "crier"],
+      ["schweigen", "schweigt", "schwieg", "hat geschwiegen", "se taire"],
+      ["schwimmen", "schwimmt", "schwamm", "ist geschwommen", "nager"],
+      ["sehen", "*sieht", "sah", "hat gesehen", "voir"],
+      ["singen", "singt", "sang", "hat gesungen", "chanter"],
+      ["sitzen", "sitzt", "saß", "hat gesessen", "être assis"],
+      ["sprechen", "*spricht", "sprach", "hat gesprochen", "parler"],
+      ["stehen", "steht", "stand", "hat gestanden", "être debout"],
+      ["stehlen", "*stiehlt", "stahl", "hat gestohlen", "voler, dérober"],
+      ["steigen", "steigt", "stieg", "ist gestiegen", "monter"],
+      ["sterben", "*stirbt", "starb", "ist gestorben", "mourir"],
+      ["streiten", "streitet", "stritt", "hat gestritten", "se disputer"],
+      ["tragen", "*trägt", "trug", "hat getragen", "porter"],
+      ["treffen", "*trifft", "traf", "hat getroffen", "rencontrer"],
+      ["treiben (Sport)", "treibt Sport", "trieb Sport", "hat Sport getrieben", "faire du sport"],
+      ["trinken", "trinkt", "trank", "hat getrunken", "boire"],
+      ["treten", "*tritt", "trat", "ist getreten", "entrer"],
+      ["tun", "tut", "tat", "hat getan", "faire"],
+      ["umziehen", "zieht um", "zog um", "ist umgezogen", "déménager"],
+      ["unterscheiden", "unterscheidet", "unterschied", "hat unterschieden", "distinguer"],
+      ["verbinden", "verbindet", "verband", "hat verbunden", "assembler, relier"],
+      ["vergessen", "*vergisst", "vergaß", "hat vergessen", "oublier"],
+      ["vergleichen", "vergleicht", "verglich", "hat verglichen", "comparer"],
+      ["verlieren", "verliert", "verlor", "hat verloren", "perdre"],
+      ["verschwinden", "verschwindet", "verschwand", "ist verschwunden", "disparaître"],
+      ["verstehen", "versteht", "verstand", "hat verstanden", "comprendre"],
+      ["wachsen", "*wächst", "wuchs", "ist gewachsen", "grandir, pousser"],
+      ["waschen", "*wäscht", "wusch", "hat gewaschen", "laver"],
+      ["werfen", "*wirft", "warf", "hat geworfen", "jeter"],
+      ["ziehen", "zieht", "zog", "hat gezogen", "tirer"],
+      ["sein", "er/sie ist", "er/sie war", "er/sie ist gewesen", "être"],
+      ["werden", "wird", "wurde", "ist geworden", "devenir (et aux.)"]
+    ];
+
+    const germanVerbsHtmlTable = `
+      <h3>8. Verbes forts et verbes faibles irréguliers (p. 164–165)</h3>
+      <p><em>* Changement de voyelle à la deuxième et troisième personnes du singulier présent.</em></p>
+      <div class="verb-table-wrap">
+        <table class="verb-table">
+          <thead>
+            <tr>
+              <th>Infinitif</th>
+              <th>3e pers. présent</th>
+              <th>Prétérit</th>
+              <th>Parfait</th>
+              <th>Traduction</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${GERMAN_VERBS_ROWS.map((r) => `<tr><td><strong>${r[0]}</strong></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td></tr>`).join("")}
+          </tbody>
+        </table>
+      </div>
+    `;
+
     const THEMES = {
-      histoire: {
-        label: "Histoire",
-        icon: "📜",
-        desc: "14-18, URSS, Nazisme & Seconde Guerre mondiale",
+      maths: {
+        label: "Maths",
+        icon: "📐",
+        desc: "Fractions, Fonctions, Puissances, Pythagore, Agrandissement & Thalès",
         subthemes: {
-          ww1: {
-            title: "L1 : 1ère Guerre mondiale",
-            html: `<ul><li><strong>Triple-Entente :</strong> France, Royaume-Uni, Russie. <strong>Triple-Alliance :</strong> Empire allemand, Autriche-Hongrie, Italie.</li><li><strong>28 juin 1914 :</strong> assassinat de Sarajevo. <strong>11 novembre 1918 :</strong> armistice de Rethondes.</li></ul>`
+          maths_fractions: {
+            title: "1. Fractions et opérations",
+            html: `
+              <h3>FRACTIONS ET OPERATIONS</h3>
+              <h4>1) Somme et différence</h4>
+              <p><strong>ON REDUIT AU MEME DENOMINATEUR</strong></p>
+              <p><strong>Exemples :</strong></p>
+              <ul>
+                <li><strong>a)</strong> 4/3 + 2/5 = (4×5)/(3×5) + (2×3)/(5×3) = 20/15 + 6/15 = <strong>26/15</strong>.</li>
+                <li><strong>b)</strong> 3 − 1/4 = (3×4)/(1×4) − 1/4 = 12/4 − 1/4 = <strong>11/4</strong>.</li>
+              </ul>
+              <h4>2) Produit</h4>
+              <ul>
+                <li><strong>a)</strong> 2/3 × 4/5 = (2×4)/(3×5) = <strong>8/15</strong> ; et 5 × 3/7 = 5/1 × 3/7 = (5×3)/(1×7) = <strong>15/7</strong>.</li>
+                <li><strong>b) Simplifications :</strong> 4/7 × 7/5 = <strong>4/5</strong> ; et 15/28 × 21/25 = (3×5)/(4×7) × (3×7)/(5×5) = <strong>9/20</strong>.</li>
+              </ul>
+              <h4>3) Quotient</h4>
+              <ul>
+                <li><strong>a)</strong> Diviser par un nombre revient à multiplier par son inverse.</li>
+                <li><strong>b)</strong> 3/5 ÷ 2/3 = 3/5 × 3/2 = <strong>9/10</strong> ; et (3/5) / (2/3) = 3/5 ÷ 2/3 = 3/5 × 3/2 = <strong>9/10</strong>.</li>
+              </ul>
+              <h4>4) Priorité des opérations</h4>
+              <p>Dans un calcul on effectue dans cet ordre :</p>
+              <ul>
+                <li><strong>1)</strong> Les calculs entre parenthèses ou crochets</li>
+                <li><strong>2)</strong> Les puissances</li>
+                <li><strong>3)</strong> Les multiplications et divisions</li>
+                <li><strong>4)</strong> Les additions et soustractions.</li>
+              </ul>
+              <p><strong>Exemple :</strong> 3/4 + 2/5 × 7/2 = 3/4 + 14/10 = 30/40 + 56/40 = 86/40 = <strong>43/20</strong>.</p>
+            `
           },
-          urss: {
-            title: "L2 (I) : URSS de Staline",
-            html: `<ul><li><strong>Staline (1924-1953) :</strong> Kolkhozes, plan quinquennal, Grande Terreur, NKVD et goulag.</li></ul>`
+          maths_fonctions: {
+            title: "2. Notion de fonction",
+            html: `
+              <h3>Notion de fonction</h3>
+              <h4>I Définition</h4>
+              <ul>
+                <li><strong>1)</strong> Une fonction est un outil mathématique qui, à un nombre, fait correspondre un nombre.</li>
+                <li><strong>2) Exemple :</strong> Soit la fonction f qui, à un nombre, fait correspondre le carré de ce nombre :
+                  <ul>
+                    <li>3 → [fonction f] → 9</li>
+                    <li>−4 → [fonction f] → 16</li>
+                    <li>x → [fonction f] → x²</li>
+                  </ul>
+                </li>
+                <li><strong>3) Notation :</strong> On notera cette fonction : <strong>f : x → x²</strong> ou <strong>f(x) = x²</strong>.</li>
+              </ul>
+              <h4>II Image - Antécédent</h4>
+              <p>Soit la fonction f : x → x²</p>
+              <ul>
+                <li><strong>1) Image :</strong> 3 → [fonction f] → 9. On dit que <strong>9 est l'image de 3 par la fonction f</strong>. On note <strong>f(3) = 9</strong>.</li>
+                <li><strong>2) Antécédent :</strong> 3 → [fonction f] → 9. <strong>3 est un antécédent de 9 par la fonction f</strong>.</li>
+                <li><strong>!/!</strong> <em>un nombre peut avoir plusieurs antécédents. Ici −3 est aussi un antécédent de 9.</em></li>
+              </ul>
+              <h4>III Calculer l'image d'un nombre</h4>
+              <ul>
+                <li><strong>1) Exemple 1 :</strong> f : x → 3x² − 2x + 1. Calculer f(4) <em>(on remplace x par 4)</em> :<br/>
+                f(4) = 3×4² − 2×4 + 1 = 3×16 − 2×4 + 1 = 48 − 8 + 1 = <strong>41</strong>.</li>
+                <li><strong>2) Exemple 2 :</strong> g : x → (2x + 3)(3x − 5). Calculer g(−4) :<br/>
+                g(−4) = (2×(−4) + 3) × (3×(−4) − 5) = (−8 + 3) × (−12 − 5) = −5 × (−17) = <strong>85</strong>.</li>
+              </ul>
+              <h4>IV Tableau de valeurs</h4>
+              <p>f : x → 2x + 3 : f(0) = 2×0 + 3 = 3 ; f(1) = 5 ; f(2) = 7 ; f(3) = 9 ; f(4) = 11 ; f(5) = 13.</p>
+              <ul>
+                <li><strong>Ligne 1 (antécédents x) :</strong> 0 | 1 | 2 | 3 | 4 | 5</li>
+                <li><strong>Ligne 2 (images f(x)) :</strong> 3 | 5 | 7 | 9 | 11 | 13 <em>(note sur la colonne (2 ; 7) : « cette colonne indique que l'image de 2 est 7. »)</em></li>
+              </ul>
+              <h4>V Lecture graphique d'images et antécédents</h4>
+              <ul>
+                <li><strong>1) Exemple concret :</strong> On mesure la hauteur d'eau dans un cours d'eau à différentes heures. Ceci définit une fonction h : <strong>h : heure → hauteur d'eau</strong>. <em>(Graphique : « Hauteur d'eau en m » de 0 à 9 en ordonnée, « Temps en h » de 0 à 12 en abscisse, courbe culminant à (6 ; 8) et passant par (3 ; 5) et (9 ; 5).)</em>
+                  <ul>
+                    <li><strong>a) Image :</strong> Quelle est l'image de 6 ? L'image de 6 est 8. <em>Interprétation : Au bout de 6 h la hauteur d'eau est 8 m.</em></li>
+                    <li><strong>b) Antécédents :</strong> Quels sont les antécédents de 5 ? Les antécédents de 5 sont 3 et 9. <em>Interprétation : La hauteur est 5 m à 3 h et à 9 h.</em></li>
+                  </ul>
+                </li>
+                <li><strong>2) Graphique f(x) en fonction de x</strong> <em>(abscisses de −4 à 3, ordonnées de −2 à 2)</em> :
+                  <ul>
+                    <li><strong>a) Image :</strong> Quelle est l'image de 1 ? (1 → ?) L'image de 1 est −1.</li>
+                    <li><strong>b) Antécédents :</strong> Quel(s) est (sont) le(s) antécédent(s) de 1 ? (? → 1) Les antécédents de 1 sont −2 et 2,5.</li>
+                  </ul>
+                </li>
+              </ul>
+              <h4>VI Représenter graphiquement une fonction</h4>
+              <ul>
+                <li>Énergie cinétique = (1/2) × m × v². Pour un objet de 100 kg : E = (1/2) × 100 × v² = 50 × v².</li>
+                <li>On peut modéliser ceci à l'aide de la fonction <strong>E : x → 50x²</strong>.</li>
+                <li><strong>Tableau :</strong> x = 0 → E(x) = 0 (50×0²) ; x = 10 → 5000 (50×10²) ; x = 20 → 20000 (50×20²) ; x = 30 → 45000 (50×30²) ; x = 40 → 80000 (50×40²).</li>
+                <li><em>Graphique tracé :</em> abscisses O, 10, 20, 30, 40 ; ordonnées de 10 000 en 10 000 jusqu'à 80 000, avec points marqués aux valeurs du tableau reliés par une courbe croissante.</li>
+              </ul>
+            `
           },
-          nazisme: {
-            title: "L2 (II) : Allemagne nazie",
-            html: `<ul><li><strong>1933 :</strong> dictature du IIIe Reich, lois de Nuremberg (1935), Nuit de cristal (1938), SS, Gestapo.</li></ul>`
+          maths_puissances_proprietes: {
+            title: "3. Puissances & propriétés",
+            html: `
+              <h3>Puissances</h3>
+              <h4>I Puissances d'un nombre</h4>
+              <ul>
+                <li><strong>1) Puissances d'exposant positif :</strong>
+                  <ul>
+                    <li>3⁴ = 3×3×3×3 <em>(4 facteurs)</em> = <strong>81</strong>.</li>
+                    <li>(−2)³ = (−2)×(−2)×(−2) = <strong>−8</strong>.</li>
+                    <li>(3/4)² = (3/4)×(3/4) = <strong>9/16</strong>.</li>
+                  </ul>
+                </li>
+                <li><strong>Cas particuliers :</strong> a¹ = a (ex. 7¹ = 7) ; a⁰ = 1 (pour a ≠ 0, ex. 2⁰ = 1, 5⁰ = 1).</li>
+                <li><strong>2) Puissances d'exposant négatif :</strong> si a ≠ 0, <strong>a⁻ⁿ = 1 / aⁿ</strong> (<em>a⁻ⁿ est l'inverse de aⁿ</em>).<br/>
+                Exemple : 4⁻² = 1 / 4² = 1 / 16 = <strong>0,0625</strong>.</li>
+              </ul>
+              <h4>II Puissances de 10</h4>
+              <ul>
+                <li>Les définitions sont les mêmes :</li>
+                <li><strong>1)</strong> 10³ = 10×10×10 = <strong>1000</strong> <em>(3 zéros)</em>.</li>
+                <li>10⁻² = 1 / 10² = 1 / 100 = <strong>0,01</strong> <em>(2 chiffres après la virgule)</em>.</li>
+                <li>10¹ = 10 ; 10⁰ = 1.</li>
+              </ul>
+              <h4>III Multiplier par une puissance de 10</h4>
+              <ul>
+                <li><strong>1) Exemple 1 :</strong> 7,234 × 10² = <strong>723,4</strong>. <em>On décale la virgule de 2 rangs vers la droite.</em></li>
+                <li><strong>2) Exemple 2 :</strong> 234,71 × 10⁻³ = <strong>0,23471</strong>. <em>On décale la virgule de 3 rangs vers la gauche.</em></li>
+              </ul>
+              <h4>IV Calculatrice</h4>
+              <ul>
+                <li><strong>1) Pour calculer 5³ :</strong> [5] [x^□] [3] [EXE]</li>
+                <li><strong>2) Pour calculer 4 × 10² :</strong> [4] [×10^x] [2] [EXE]</li>
+              </ul>
+              <h4>V Notation scientifique</h4>
+              <ul>
+                <li><strong>1)</strong> Écrire un nombre en notation scientifique c'est l'écrire sous la forme <strong>a × 10^n</strong> <em>(nombre relatif / nombre compris entre 1 et 10 (10 exclu))</em>.</li>
+                <li><strong>2) Exemples :</strong> 92 000 = <strong>9,2 × 10⁴</strong> ; 0,00756 = <strong>7,56 × 10⁻³</strong>.</li>
+              </ul>
+              <h4>VI Vocabulaire</h4>
+              <ul>
+                <li><strong>1)</strong> kilo 10³ = 1000 (1 ko kilo-octet) ; méga 10⁶ = 1 000 000 (1 Mo méga-octet) ; giga 10⁹ = 1 000 000 000 (1 go giga-octet) ; téra 10¹² = 1 000 000 000 000 (1 To téra-octet).</li>
+                <li><strong>2)</strong> milli 10⁻³ (1 mm millimètre) ; micro 10⁻⁶ (1 µm micromètre) ; nano 10⁻⁹ (1 nm nanomètre).</li>
+              </ul>
+              <h4>VII Propriétés (avec a ≠ 0)</h4>
+              <ul>
+                <li><strong>1) Propriété 1 :</strong> <strong>aᵐ × aⁿ = a^(m+n)</strong>.
+                  <ul>
+                    <li>10⁴ × 10² = 10^(4+2) = <strong>10⁶</strong> (<em>en effet 10×10×10×10 [4 facteurs] × 10×10 [2 facteurs] = 10⁶</em>).</li>
+                    <li><strong>b)</strong> 10⁻⁴ × 10⁻⁵ = 10^(−4+(−5)) = <strong>10⁻⁹</strong>.</li>
+                  </ul>
+                </li>
+                <li><strong>2) Propriété 2 :</strong> <strong>aᵐ / aⁿ = a^(m−n)</strong>.
+                  <ul>
+                    <li><strong>a)</strong> 10⁵ / 10² = 10^(5−2) = <strong>10³</strong> (<em>en effet (10×10×10×10×10)/(10×10) = 10³</em>).</li>
+                    <li><strong>b)</strong> 7³ / 7⁶ = 7^(3−6) = <strong>7⁻³</strong>.</li>
+                  </ul>
+                </li>
+                <li><strong>3) Propriété 3 :</strong> <strong>(aᵐ)ⁿ = a^(m×n)</strong>.
+                  <ul>
+                    <li><strong>a)</strong> (10³)² = 10^(3×2) = <strong>10⁶</strong> (<em>en effet (10³)² = 10³ × 10³ = 10^(3+3) = 10^(3×2)</em>).</li>
+                    <li><strong>b)</strong> (5⁴)⁻² = 5^(4×(−2)) = <strong>5⁻⁸</strong>.</li>
+                  </ul>
+                </li>
+                <li><strong>4) Propriété 4 :</strong> <strong>(a × b)ⁿ = aⁿ × bⁿ</strong>.
+                  <ul>
+                    <li><strong>a)</strong> (3 × 5)² = <strong>3² × 5²</strong> (<em>en effet (3×5)² = 3×5×3×5 = 3×3×5×5 = 3² × 5²</em>).</li>
+                  </ul>
+                </li>
+              </ul>
+            `
           },
-          ww2_france: {
-            title: "2nde Guerre mondiale & France",
-            html: `<ul><li><strong>1er septembre 1939 :</strong> invasion de la Pologne. Shoah. <strong>18 juin 1940 :</strong> appel du général de Gaulle.</li></ul>`
+          maths_pythagore_droites: {
+            title: "4. Pythagore & droites",
+            html: `
+              <h3>Théorème de Pythagore &amp; positions relatives de droites</h3>
+              <h4>CALCULER UNE LONGUEUR</h4>
+              <ul>
+                <li><strong>1) Exemple (calculer AB) :</strong> <em>(Triangle rectangle en A : BC = 10 cm, AC = 6 cm)</em><br/>
+                Je sais que ABC est un triangle rectangle en A.<br/>
+                Or d'après le théorème de Pythagore :<br/>
+                BC² = AB² + AC²<br/>
+                10² = AB² + 6²<br/>
+                100 = AB² + 36<br/>
+                AB² = 100 − 36 = 64<br/>
+                AB = √64 = <strong>8</strong>.</li>
+                <li><strong>Autre exemple (calculer BC) :</strong> <em>(Triangle rectangle en A : AB = 8 cm, AC = 6 cm)</em><br/>
+                Je sais que ABC est un triangle rectangle en A.<br/>
+                Or d'après le théorème de Pythagore :<br/>
+                BC² = AB² + AC²<br/>
+                BC² = 6² + 8²<br/>
+                BC² = 36 + 64 = 100<br/>
+                BC = √100 = <strong>10</strong>.</li>
+              </ul>
+              <h4>DEMONTRER QUE 2 DROITES SONT PERPENDICULAIRES OU QU'UN TRIANGLE EST RECTANGLE</h4>
+              <ul>
+                <li><strong>1) Réciproque de Pythagore :</strong> <em>(Triangle ABC : AB = 12 cm, AC = 5 cm, BC = 13 cm)</em><br/>
+                AB² = 12² = 144 ; AC² = 5² = 25 ; BC² = 13² = 169.<br/>
+                BC² = AB² + AC² donc ABC est un triangle rectangle d'après la réciproque de Pythagore.</li>
+                <li><strong>2) Droite perpendiculaire à deux parallèles :</strong><br/>
+                Je sais que : (d1) // (d2) et (d3) ⊥ (d2).<br/>
+                Or : Si 2 droites sont parallèles et si une 3e droite est perpendiculaire à la 1ère alors elle est perpendiculaire à la 2ème.<br/>
+                Donc (d1) ⊥ (d3).</li>
+              </ul>
+              <h4>DEMONTRER QUE 2 DROITES SONT PARALLELES</h4>
+              <ul>
+                <li><strong>1) Deux droites parallèles à une même 3e droite :</strong><br/>
+                Je sais que : (d1) // (d2) et (d2) // (d3).<br/>
+                Or : Si 2 droites sont parallèles à une 3ème alors elles sont parallèles.<br/>
+                Donc (d1) // (d3).</li>
+                <li><strong>2) Deux droites perpendiculaires à une même 3e droite :</strong><br/>
+                Je sais que : (d1) ⊥ (d2) et (d3) ⊥ (d2).<br/>
+                Or : Si 2 droites sont perpendiculaires à une même 3ème alors elles sont parallèles.<br/>
+                Donc (d1) // (d3).</li>
+              </ul>
+            `
+          },
+          maths_agrandissement_reduction: {
+            title: "5. Agrandissement - Réduction",
+            html: `
+              <h3>Agrandissement - Réduction / Théorème de Thalès</h3>
+              <h4>I Agrandissement - réduction</h4>
+              <ul>
+                <li><strong>1) Définition :</strong> Agrandir ou réduire une figure c'est construire une figure de même forme en multipliant les longueurs de la figure par un nombre k (positif).</li>
+                <li><strong>2) Exemple :</strong>
+                  <ul>
+                    <li><strong>a)</strong> Le grand carré est un agrandissement du petit carré de rapport 4. <em>(Toutes les longueurs sont multipliées par 4.)</em><br/>
+                    rapport d'agrandissement = (côté grand carré) / (côté petit carré) = 4 / 1 = <strong>4</strong>.</li>
+                    <li><strong>b)</strong> Le petit triangle est une réduction du grand triangle de rapport <strong>0,5</strong>.</li>
+                  </ul>
+                </li>
+              </ul>
+            `
+          },
+          maths_thales: {
+            title: "6. Théorème de Thalès",
+            html: `
+              <h3>II Théorème de Thalès</h3>
+              <h4>1) Énoncé</h4>
+              <p>Si deux droites (BM) et (CN) sécantes en A sont coupées par deux droites parallèles (BC) et (MN), alors :</p>
+              <p><strong>AM / AB = AN / AC = MN / BC</strong></p>
+              <p><em>Configurations de Thalès : figures clés</em> (droites (d) et (d') sécantes, parallèles (BC) et (MN) — « Donc le triangle ABC est une réduction ou un agrandissement du triangle AMN. »).</p>
+              <h4>2) Exemple 1 d'utilisation</h4>
+              <p><em>(Figure : triangle FGH avec point E sur [FG] tel que FE = 3,5 cm et FG = 5 cm ; point I sur [FH] avec FH = 8,5 cm ; (EG) // (HI). Calculer FI et FH.)</em></p>
+              <ul>
+                <li>Je sais que : - les droites (FI) et (FH) sont sécantes en F<br/>
+                - F,E,I et F,G,H sont alignés<br/>
+                - (EG) // (HI)</li>
+                <li>Or d'après le théorème de Thalès :<br/>
+                FE / FG = FI / FH = EG / IH<br/>
+                Donc FI / FH = 3 / 5 (avec FE = 3,5 ; FG = 5 ; FH = 8,5) :<br/>
+                3,5 / 5 = FI / 8,5 → <strong>FI = 3,5 × 8,5 ÷ 5 = 5,95 cm</strong><br/>
+                et <strong>FH = 3 × 8,5 ÷ 5 = 5,1 cm</strong> <em>(selon les valeurs notées sur la fiche)</em>.</li>
+              </ul>
+              <h4>3) Exemple 2 d'utilisation</h4>
+              <p><em>((MN) // (TS). Calculer RT et TS. Sur la figure : RM = 4,5 cm, RN = 3 cm, RS = 1,8 cm, MN = 4 cm, sécantes en R.)</em></p>
+              <ul>
+                <li>Je sais que : - les droites (MS) et (TN) sont sécantes en R<br/>
+                - M,R,S et N,R,T sont alignés<br/>
+                - (MN) // (TS)</li>
+                <li>Or d'après le théorème de Thalès :<br/>
+                RM / RS = RN / RT = MN / TS<br/>
+                Donc 4,5 / 1,8 = 3 / RT = 4 / TS</li>
+                <li><strong>RT = 3 × 1,8 ÷ 4,5 = 1,2 cm</strong></li>
+                <li><strong>TS = 4 × 1,8 ÷ 4,5 = 1,6 cm</strong></li>
+              </ul>
+            `
+          }
+        }
+      },
+      physique: {
+        label: "Sciences Physiques",
+        icon: "⚛️",
+        desc: "Histoire de l'Univers, Éléments chimiques & L'atome",
+        subthemes: {
+          phys_univers_bigbang: {
+            title: "1. Histoire de l'Univers & Big Bang",
+            html: `
+              <h3>Partie 1 : Organisation de la matière et transformation</h3>
+              <h4>Chapitre 1 : Histoire de l'Univers</h4>
+              <p><strong>Rappel :</strong> Le système solaire se compose d'une étoile (le Soleil) et de 8 planètes dont la Terre, et se trouve dans une galaxie (regroupement d'étoiles) appelée la Voie lactée.</p>
+              <p><strong>Schéma — Le Système Solaire (du Soleil vers l'extérieur) :</strong><br/>
+              <strong>SOLEIL</strong> → <strong>Mercure</strong> → <strong>Vénus</strong> → <strong>Terre</strong> → <strong>Mars</strong> → <strong>Jupiter</strong> → <strong>Saturne</strong> → <strong>Uranus</strong> → <strong>Neptune</strong>.</p>
+              <h4>1) L'Univers était-il différent par le passé ?</h4>
+              <ul>
+                <li>L'Univers est né il y a environ <strong>13,7 milliards d'années</strong>, son origine et son évolution sont décrites par le modèle du <strong>Big Bang</strong>.</li>
+                <li>Aux premiers instants de son existence, l'Univers se présente sous la forme d'une soupe <strong>dense</strong> et extrêmement <strong>chaude</strong> de particules de <strong>lumière</strong>, de <strong>matière</strong> et de <strong>matière noire</strong>.</li>
+                <li>Puis la température <strong>baisse</strong>, les particules de <strong>matière noire</strong> n'interagissent plus avec les particules de <strong>matière</strong> : c'est le <strong>gel de la matière noire</strong>.</li>
+                <li>Les <strong>quarks</strong> sont les plus petites particules élémentaires de matière connues. Ces particules vont se lier par <strong>2</strong> ou <strong>3</strong> pour former les <strong>neutrons</strong> et les <strong>protons</strong>.</li>
+                <li>Ces deux particules de matière vont s'associer pour former les premiers noyaux d'<strong>hydrogène</strong>, d'<strong>hélium</strong> et de <strong>lithium</strong>.</li>
+                <li>380 000 ans après le Big-Bang, les <strong>électrons</strong> deviennent assez lents pour se lier aux <strong>noyaux</strong> et former les premiers <strong>atomes</strong>. Les particules de lumière peuvent désormais circuler librement, cette lumière est la plus ancienne trace de l'Univers détectable aujourd'hui, on l'appelle le <strong>fond diffus cosmologique</strong>.</li>
+                <li>Pendant une longue période appelée <strong>âge sombre</strong>, la matière noire domine et déforme l'espace en creusant des « <strong>puits</strong> ». Les <strong>atomes</strong> et la lumière y sont entraînés : c'est le début de la formation des <strong>grandes structures</strong>.</li>
+                <li>Les premières étoiles sont créées <strong>100 000 000 d'années</strong> après le Big Bang.</li>
+                <li>Les premiers noyaux « lourds » formés au sein des étoiles sont le <strong>carbone</strong>, l'<strong>azote</strong> et l'<strong>oxygène</strong>.</li>
+                <li>Au fur et à mesure que le temps passe, les étoiles vont se regrouper pour former des <strong>galaxies</strong> et celles-ci se regroupent pour former des <strong>amas</strong> puis des <strong>super amas de galaxies</strong>.</li>
+                <li>Depuis six milliards d'années, nous constatons une <strong>accélération</strong> de l'<strong>expansion</strong> de l'Univers. Une force inconnue appelée <strong>énergie noire</strong> en serait la cause.</li>
+                <li>Aujourd'hui, 95 % de notre Univers serait constitué de <strong>matière noire</strong> et d'<strong>énergie noire</strong>.</li>
+              </ul>
+              <h4>Activité : Les grandes étapes du modèle du Big Bang</h4>
+              <div class="verb-table-wrap">
+                <table class="verb-table">
+                  <thead>
+                    <tr>
+                      <th>Dates</th>
+                      <th>Événements</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>Il y a 13,7 milliards d'années</strong></td>
+                      <td><strong>BIG BANG :</strong> L'Univers commence son expansion à partir d'un état extrêmement chaud et dense.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Quelques minutes après le Big Bang</strong></td>
+                      <td><strong>PREMIERS NOYAUX :</strong> Les premiers noyaux des éléments légers apparaissent : hydrogène, hélium, lithium et béryllium.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Quelques centaines de milliers d'années après le Big Bang</strong></td>
+                      <td><strong>PREMIERS ATOMES :</strong> Formation des premiers atomes d'Hydrogène, d'Hélium, de Lithium et de Béryllium.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Quelques centaines de millions d'années après le Big Bang</strong></td>
+                      <td><strong>PREMIÈRES ÉTOILES :</strong> Les premières étoiles apparaissent et fabriquent progressivement de nouveaux éléments chimiques plus lourds.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Il y a environ 13 milliards d'années</strong></td>
+                      <td><strong>PREMIÈRES GALAXIES :</strong> Les étoiles se regroupent en immenses ensembles appelés galaxies.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Il y a environ 4,6 milliards d'années</strong></td>
+                      <td><strong>SYSTÈME SOLAIRE :</strong> Le Soleil et les planètes du système solaire se forment à partir d'un nuage de gaz et de poussières.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Il y a environ 4,5 milliards d'années</strong></td>
+                      <td><strong>FORMATION DE LA TERRE :</strong> La Terre se forme au sein du jeune système solaire.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Aujourd'hui</strong></td>
+                      <td><strong>EXPANSION :</strong> L'Univers continue son expansion et contient des milliards de galaxies.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            `
+          },
+          phys_elements_chimiques: {
+            title: "2. Éléments chimiques & distances",
+            html: `
+              <h3>II) Les éléments chimiques dans l'univers</h3>
+              <h4>A) Classification périodique des éléments</h4>
+              <ul>
+                <li>Il y a <strong>118</strong> éléments chimiques connus aujourd'hui dont <strong>94</strong> existent à l'état naturel sur Terre.</li>
+                <li>Ils sont classés du plus léger au plus lourd dans un tableau appelé <strong>classification périodique des éléments</strong> inventé par <strong>Dmitri Mendeleïev (1834-1907)</strong>.</li>
+              </ul>
+              <h4>B) L'origine des éléments</h4>
+              <ul>
+                <li>Tous les éléments chimiques trouvent leurs origines à l'issu de trois grandes étapes de fabrication (la <strong>nucléosynthèse</strong>) :
+                  <ul>
+                    <li>La <strong>nucléosynthèse primordiale</strong> (le Big Bang) : Apparition des trois éléments les plus légers : l'<strong>hydrogène</strong>, l'<strong>hélium</strong> et le <strong>lithium</strong>.</li>
+                    <li>La <strong>nucléosynthèse stellaire</strong> (au cœur des étoiles) : Formation d'éléments plus lourds, jusqu'au <strong>fer</strong>, grâce aux fusions d'éléments légers.</li>
+                    <li>La <strong>nucléosynthèse explosive</strong> : apparition d'éléments plus lourds que le fer grâce à l'énergie libérée par les <strong>supernovae</strong> (explosion d'étoiles).</li>
+                  </ul>
+                </li>
+              </ul>
+              <h4>C) Répartition des éléments</h4>
+              <ul>
+                <li><strong>Dans l'Univers (en masse) :</strong> Hydrogène <strong>74,0 %</strong> ; Hélium <strong>24,0 %</strong> ; Autres éléments* <strong>1,0 %</strong> ; Éléments lourds** <strong>1,0 %</strong>.</li>
+                <li><strong>Dans le Système Solaire (en masse) :</strong> Hydrogène <strong>71,6 %</strong> ; Hélium <strong>27,4 %</strong> ; Autres éléments* <strong>1,0 %</strong>.</li>
+                <li><strong>Sur la Terre (en masse) :</strong> Oxygène <strong>46,6 %</strong> ; Silicium <strong>27,7 %</strong> ; Aluminium <strong>8,1 %</strong> ; Fer <strong>5,0 %</strong> ; Calcium <strong>3,6 %</strong> ; Autres éléments* <strong>9,0 %</strong>.</li>
+                <li>Les éléments chimiques les plus abondants dans l'univers et dans le système solaire sont l'<strong>hydrogène</strong> et l'<strong>hélium</strong>.</li>
+                <li>Les quatre éléments les plus abondants sur Terre sont l'<strong>oxygène</strong>, le <strong>silicium</strong>, l'<strong>aluminium</strong> et le <strong>fer</strong>.</li>
+                <li>Les « <strong>terres rares</strong> » sont des métaux présents en très petites quantités dans les roches. Ils sont indispensables à la fabrication de nombreux objets, comme les téléphones, ordinateurs et véhicules électriques. Leur extraction est difficile et très polluante ce qui les rend si précieux.</li>
+              </ul>
+              <h3>III) Observation astronomique</h3>
+              <h4>A) Rappel : puissance de 10 et notation scientifique</h4>
+              <ul>
+                <li>10⁰ = 1 ; 10¹ = 10 ; 10⁵ = 100000 ; 10¹⁰ = 10000000000.</li>
+                <li>La notation scientifique s'écrit : <strong>a × 10ⁿ</strong> avec <strong>1 ≤ a &lt; 10</strong> et <strong>n est un entier</strong>.</li>
+                <li>10 000 = <strong>1 × 10⁴</strong></li>
+                <li>36 000 000 = <strong>3,6 × 10⁷</strong></li>
+                <li>58 900 000 000 = <strong>5,89 × 10¹⁰</strong></li>
+                <li>3 980 000 000 000 000 = <strong>3,98 × 10¹⁵</strong></li>
+              </ul>
+              <h4>B) Les distances dans l'Univers</h4>
+              <p><em>Section introduite dans le cours d'observation astronomique.</em></p>
+            `
+          },
+          phys_atome_isotopes: {
+            title: "3. L'atome, noyau & isotopes",
+            html: `
+              <h3>Chapitre 2 : L'atome</h3>
+              <h4>I) Différence entre atome et molécule ?</h4>
+              <ul>
+                <li>Une <strong>molécule</strong> est un assemblage de plusieurs atomes liés entre eux.</li>
+                <li>Sa <strong>formule chimique</strong> renseigne sur sa composition.</li>
+                <li><strong>Exemple :</strong> H₂O — La molécule d'eau est composée de : 2 atomes d'hydrogène et 1 atome d'oxygène.</li>
+                <li><strong>Exercice (molécules entourées et composition atomique) :</strong>
+                  <ul>
+                    <li><strong>N₂</strong> : composé de deux atomes d'azote.</li>
+                    <li><strong>O₂</strong> : composé de deux atomes d'oxygène.</li>
+                    <li><strong>N₂O</strong> : composé de deux atomes d'azote et un atome d'oxygène.</li>
+                    <li><strong>CO₂</strong> : composé de un atome de carbone et deux atomes d'oxygène.</li>
+                    <li><strong>H₂</strong> : composé de deux atomes d'hydrogène.</li>
+                    <li><strong>CH₄</strong> : composé d'un atome de carbone et quatre atomes d'hydrogène.</li>
+                    <li><strong>C₁₂H₂₆O₁₁</strong> : composé de 12 atomes de carbone, 26 atomes d'hydrogène et 11 atomes d'oxygène.</li>
+                  </ul>
+                </li>
+              </ul>
+              <h4>II) L'atome</h4>
+              <p><strong>A) De quoi est constitué un atome ?</strong></p>
+              <ul>
+                <li>Un atome est constitué d'un <strong>noyau</strong> et d'un <strong>nuage d'électrons</strong> qui se déplacent autour.</li>
+                <li>Le noyau est constitué de particules appelées <strong>nucléons</strong>. Il y a 2 types de nucléons : les <strong>protons</strong> et les <strong>neutrons</strong>.</li>
+                <li>Sur le schéma ATOME : <strong>noyau</strong> → <strong>nucléons (8)</strong> : <strong>protons (5) + neutrons (3)</strong> (5 + 3 = 8), entouré d'<strong>électrons</strong>.</li>
+                <li>Un <strong>électron</strong> est chargé <strong>négativement</strong>.</li>
+                <li>Un <strong>proton</strong> est chargé <strong>positivement</strong>.</li>
+                <li>Un <strong>neutron</strong> n'a <strong>pas de charge électrique</strong>.</li>
+                <li>Un atome est <strong>électriquement neutre</strong> (il n'est pas chargé électriquement), il possédera donc toujours autant de protons que d'électrons.</li>
+              </ul>
+              <p><strong>B) Dimensions et masse d'un atome</strong></p>
+              <ul>
+                <li>Sur le schéma : <strong>Atome</strong> (10⁻¹⁰ m, soit 0,1 nm), <strong>Noyau</strong> (10⁻¹⁵ m) et <strong>Vide</strong>.</li>
+                <li>Un atome est 100 000 (10⁵) fois plus grand que son noyau, il est donc essentiellement constitué de vide, on dit qu'il y a une <strong>structure lacunaire</strong>.</li>
+                <li>L'essentiel de la masse d'un atome se trouve dans son noyau : <strong>m(nucléons) &gt; m(électrons)</strong>.</li>
+              </ul>
+              <p><strong>C) La notation symbolique du noyau</strong></p>
+              <ul>
+                <li>La composition d'un noyau est indiquée par sa <strong>notation symbolique</strong> : <strong>A</strong> en haut (nombre de masse), <strong>Z</strong> en bas (numéro atomique), devant le <strong>symbole chimique de l'élément</strong>.</li>
+                <li>Chaque élément chimique possède son propre <strong>numéro atomique Z</strong> (voir tableau périodique).</li>
+                <li><strong>Numéro atomique Z</strong> = nombre de protons dans le noyau.</li>
+                <li><strong>Nombre de masse A</strong> = nombre de nucléons dans le noyau.</li>
+                <li><strong>Exemple 1 : composition de l'atome d'oxygène (¹⁶₈O) :</strong>
+                  <ul>
+                    <li>Nucléons : <strong>16 nucléons</strong> car A = 16.</li>
+                    <li>Protons : <strong>8 protons</strong> car Z = 8.</li>
+                    <li>Neutrons : <strong>8 neutrons</strong> (16 = 8 + 8 ; A − Z = 8).</li>
+                    <li>Électrons : <strong>8 électrons</strong> car un atome est électriquement neutre (+ = −).</li>
+                  </ul>
+                </li>
+                <li><strong>Exemple 2 : composition de l'atome de fer (⁵⁶₂₆Fe) :</strong>
+                  <ul>
+                    <li>56 nucléons (A = 56), 26 protons (Z = 26), <strong>30 neutrons</strong> (56 − 26 = 30), <strong>26 électrons</strong>, notation symbolique : <strong>Fe</strong> (⁵⁶₂₆Fe).</li>
+                  </ul>
+                </li>
+              </ul>
+              <p><strong>D) Noyaux atomes isotopes</strong></p>
+              <ul>
+                <li><strong>Exemple (isotopes de l'oxygène : ¹⁶₈O, ¹⁷₈O, ¹⁸₈O) :</strong>
+                  <ul>
+                    <li>Protons Z : <strong>8 = 8 = 8</strong>.</li>
+                    <li>Neutrons (A − Z) : <strong>8 ≠ (17 − 8 = 9) ≠ (18 − 8 = 10)</strong>.</li>
+                    <li>Nucléons A : <strong>16</strong>, <strong>17</strong>, <strong>18</strong>.</li>
+                  </ul>
+                </li>
+                <li>Des noyaux d'atomes sont <strong>isotopes</strong> s'ils ont le même nombre de protons mais un nombre de neutrons différent.</li>
+                <li>Des noyaux isotopes appartiennent au <strong>même élément chimique</strong> car ils ont le même numéro atomique <strong>Z</strong>.</li>
+              </ul>
+            `
+          }
+        }
+      },
+      technologie: {
+        label: "Technologie",
+        icon: "🤖",
+        desc: "Internet & données, IA & prompts, Capteurs/actionneurs & mBot",
+        subthemes: {
+          tech_internet_donnees: {
+            title: "1. Dangers d'Internet & données",
+            html: `
+              <h3>Comment se protéger des dangers d'Internet</h3>
+              <h4>Qu'est ce que le cyberspace ?</h4>
+              <p>Le cyberspace désigne l'espace virtuel créé par les réseaux informatiques comme Internet. Il représente l'environnement numérique où les utilisateurs échangent des informations, accèdent à des services et communiquent à travers des dispositifs connectés (ordinateurs, smartphones, objets connectés, etc…).</p>
+              <div class="verb-table-wrap">
+                <table class="verb-table">
+                  <thead>
+                    <tr>
+                      <th>Couche</th>
+                      <th>Définition</th>
+                      <th>Exemples</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>Couche matérielle</strong></td>
+                      <td>Ensemble des équipements matériels qui permettent la circulation des données</td>
+                      <td>Tout objets physiques câbles, ordinateurs, caméras connectées</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Couche logique ou logicielle</strong></td>
+                      <td>Ensemble des règles et des protocoles qui organisent la circulation des données</td>
+                      <td>Protocole TCP/IP, paquets de données</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Couche informationnelle</strong></td>
+                      <td>Ensemble des contenus échangés et produits par les utilisateurs d'Internet.</td>
+                      <td>Réseaux sociaux, vidéos, messages, articles de…</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <h4>À quelle couche du cyberspace chaque menace ci-dessous correspond-t-elle ?</h4>
+              <ul>
+                <li><strong>L'hameçonnage ou phishing</strong> <em>(Les cybercriminels envoient des mails frauduleux pour attirer les victimes vers de faux sites et récupérer ainsi des informations sensibles via des formulaires)</em> → <strong>couche informationnelle</strong></li>
+                <li><strong>Le malware</strong> <em>(Il s'agit d'un logiciel malveillant (cheval de Troie, logiciels espions…) conçu pour infecter des systèmes et compromettre la sécurité des utilisateurs.)</em> → <strong>couche logique ou logicielle</strong></li>
+                <li><strong>Les sabotages</strong> <em>(Attaques physiques comme couper des câbles sous-marins, détruire des satellites, brouiller des ondes ou provoquer des pannes de courant.)</em> → <strong>couche matérielle</strong></li>
+              </ul>
+              <h4>2 / Tous données personnelles</h4>
+              <ul>
+                <li><strong>Les données personnelles :</strong> adresse, âge, prénom, nom…</li>
+                <li><strong>Les données sensibles :</strong> religion, opinion politique, sexualité…</li>
+              </ul>
+              <h4>Les cookies informatiques</h4>
+              <ul>
+                <li><strong>Donne une définition d'un cookie :</strong> Un cookie est un petit fichier stocké par un serveur dans votre ordinateur qui permet de collecter vos données de navigation sur le web.</li>
+                <li><strong>Pourquoi les cookies vous concernant intéressent les commerçants ?</strong> Ils attirent les commerçants pour faire de la publicité ciblée.</li>
+                <li><strong>Quelles informations intéressent les commerçants ?</strong> Les produits regardés, les liens cliqués et le temps passé sur une page.</li>
+              </ul>
+              <h4>3 / Savoir se protéger avec ses mots de passe</h4>
+              <ul>
+                <li><strong>Comment font les hackers pour pirater les mots de passe ?</strong> Ils utilisent des dictionnaires et ils testent toutes les combinaisons possibles.</li>
+                <li><strong>À quoi correspondent les chiffres 192.168.1.82 ?</strong> Les chiffres correspondent à une adresse IP de l'ordinateur attaqué.</li>
+                <li><strong>Quelles erreurs faut-il éviter ?</strong> Les prénoms, la majuscule au début et un symbole à la fin.</li>
+                <li><strong>Qu'est ce que la double identification ?</strong> Elle permet de recevoir un code sur un autre appareil.</li>
+              </ul>
+            `
+          },
+          tech_ia_prompts: {
+            title: "2. L'IA générative & prompts",
+            html: `
+              <h3>L'IA générative</h3>
+              <p>L'intelligence artificielle est une technologie qui permet à des programmes ou appareils d'analyser des données et de proposer des actions ou décisions automatiquement.</p>
+              <h4>Schéma « L'IA »</h4>
+              <ul>
+                <li><strong>Ce qu'elle fait :</strong> Calcule à partir de données ; Cherche le mot ou l'image le plus probable.</li>
+                <li><strong>Pourquoi elle peut inventer :</strong> Ne comprend pas (elle prévoit seulement) ; Données incomplètes, fausses ou biaisées ; Ne vérifie pas toujours ses sources.</li>
+                <li><strong>Pourquoi on la croit parfois :</strong> Parle avec confiance ; Confirme nos idées ; On ne vérifie pas toujours ses réponses.</li>
+              </ul>
+              <ul>
+                <li>Il y a plusieurs types d'intelligences artificielles. Elles sont mobilisées dans notre quotidien de manière visible, ou souvent invisible.</li>
+                <li>Les IA ne pensent pas, elles ne ressentent pas non plus d'émotions : elles donnent des réponses calculées à partir de données.</li>
+                <li>- L'humain comprend, ressent et choisit.</li>
+                <li>- L'IA calcule et prédit.</li>
+                <li>- Les deux apprennent, mais pas de la même façon.</li>
+                <li>- … et les deux font des erreurs.</li>
+                <li>Dans certaines de ses réponses l'IA va parfois inventer. On appelle cela des hallucinations. Elle le fait parce que elle n'a pas toujours les données et qu'elle est programmée pour toujours répondre.</li>
+                <li>L'IA peut aider si elle est utilisée comme une aide à l'apprentissage. Mais elle ne doit pas faire à ta place.</li>
+              </ul>
+              <h4>Les bonnes pratiques à mettre en place</h4>
+              <ul>
+                <li><strong>Aider à créer :</strong> Utilité : L'IA peut générer des idées, des textes, ou des résumés pour t'inspirer. Mise en garde : Ne copie jamais sans réfléchir.</li>
+                <li><strong>Questionner et réfléchir :</strong> Utilité : Pose des questions pour approfondir ta compréhension. Mise en garde : Ne prends jamais la première réponse pour acquise.</li>
+                <li><strong>Aider à organiser :</strong> Utilité : L'IA peut structurer des idées ou résumer des contenus. Mise en garde : Ne laisse pas l'IA décider de tout pour toi.</li>
+                <li><strong>Vérifier les sources :</strong> Utilité : L'IA fournit rapidement des informations. Mise en garde : Vérifie toujours les sources avant d'utiliser.</li>
+                <li><strong>Attention aux inventions :</strong> Utilité : L'IA peut inventer des faits ou des citations plausibles. Mise en garde : Vérifie toujours l'exactitude des informations.</li>
+                <li><strong>Usage responsable :</strong> Utilité : L'IA est un outil puissant pour apprendre. Mise en garde : Respecte le droit d'auteur et l'usage responsable.</li>
+              </ul>
+              <h4>Conclusion &amp; Prompts (IA générative)</h4>
+              <ul>
+                <li><strong>Conclusion :</strong> Une IA calcule, elle ne pense pas. Elle n'a ni émotions ni conscience. Elle peut vous aider à comprendre si vous restez acteur.</li>
+                <li>Les usages de l'IA générative peuvent être très variés. Mais parfois, les réponses de l'IA ne correspondent pas à nos attentes.</li>
+                <li>Pour éviter les réponses incorrectes ou inadaptées, il est essentiel de formuler clairement le prompt. Le prompt est la consigne donnée à l'IA.</li>
+                <li><strong>Les 4 qualités d'un prompt idéal sont :</strong> Rôle - Action - Contexte - Exemple <em>(RACE)</em>.</li>
+                <li>Idéalement, la formulation du prompt comprend ces 4 qualités, quitte à rédiger un long prompt.</li>
+                <li>Attention à ne pas saisir de données personnelles dans la rédaction du prompt.</li>
+                <li>Lors de l'utilisation de l'IA générative, l'itération consiste à modifier et à affiner les prompts jusqu'à obtenir la réponse souhaitée. Cela permet d'améliorer les modèles d'IA et la qualité des prompts.</li>
+                <li>Pour la génération d'image il est aussi important de bien structurer le prompt avec comme critères : sujet, contexte, type d'image, référence artistique, époque.</li>
+                <li><strong>Attention !</strong> La génération d'image à l'aide de l'IA générative consomme beaucoup d'énergie et émet des gaz à effet de serre.</li>
+                <li><strong>Conclusion :</strong> Une IA fait des prédictions, elle peut se tromper. Un prompt clair fait la différence. Vérifier, citer, protéger ses données.</li>
+              </ul>
+            `
+          },
+          tech_capteurs_robot: {
+            title: "3. Capteurs, actionneurs & robot",
+            html: `
+              <h3>Comment programmer le déplacement d'un robot ?</h3>
+              <h4>Qu'est ce qu'un capteur, un actionneur ?</h4>
+              <ul>
+                <li><strong>Un capteur</strong> permet d'acquérir une valeur physique et la transmet sous forme d'un signal.<br/>
+                <em>Exemple : capteur de température dans un système de chauffage.</em></li>
+                <li><strong>Un actionneur</strong> reçoit de l'énergie pour produire un phénomène physique.<br/>
+                <em>Exemple : la résistance du chauffage.</em></li>
+              </ul>
+              <h4>Schéma : Le radiateur convecteur</h4>
+              <ul>
+                <li><strong>Alimentation électrique</strong> → reliée à la <strong>Résistance électrique</strong> (en bas) et au <strong>Thermostat</strong>.</li>
+                <li><strong>Air froid entrant</strong> (en bas) → passe sur la <strong>Résistance électrique</strong> → ressort en <strong>air chaud sortant</strong> (en haut).</li>
+                <li><strong>Capteur de température</strong> situé à droite du corps du radiateur ; <strong>façade grille</strong> en haut ; et un thermomètre indiquant <em>21°</em> près de la mention <em>plafond</em> en haut à droite.</li>
+              </ul>
+            `
+          },
+          tech_mbot_actionneurs: {
+            title: "4. Actionneurs & robot mBot",
+            html: `
+              <h3>Tableau des actionneurs</h3>
+              <div class="verb-table-wrap">
+                <table class="verb-table">
+                  <thead>
+                    <tr>
+                      <th>Énergie d'entrée</th>
+                      <th>Actionneurs</th>
+                      <th>Énergie de sortie (phénomène physique)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Pneumatique ou hydraulique</td>
+                      <td><strong>Vérin</strong></td>
+                      <td>Mécanique : mouvement rectiligne</td>
+                    </tr>
+                    <tr>
+                      <td>énergie électrique</td>
+                      <td><strong>DEL</strong></td>
+                      <td>énergie lumineuse</td>
+                    </tr>
+                    <tr>
+                      <td>eau</td>
+                      <td><strong>pompe à eau</strong></td>
+                      <td>air</td>
+                    </tr>
+                    <tr>
+                      <td>pile</td>
+                      <td><strong>haut parleur</strong></td>
+                      <td>son</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <h3>Étude du robot mBot (06/11/2026)</h3>
+              <p>La chaîne d'information et la chaîne d'énergie du robot mBot dans le cas où le robot suit une ligne.</p>
+
+              <h4>Chaîne d'information</h4>
+              <ul>
+                <li><strong>Acquérir :</strong> capteur suiveur de ligne</li>
+                <li><strong>Traiter :</strong> carte électronique</li>
+                <li><strong>Communiquer :</strong> LED RVB</li>
+              </ul>
+
+              <h4>Chaîne d'énergie</h4>
+              <ul>
+                <li><strong>Alimenter :</strong> pile → <em>Energie électrique</em></li>
+                <li><strong>Distribuer :</strong> carte électronique → <em>Energie électrique</em></li>
+                <li><strong>Convertir :</strong> moteurs → <em>Energie mécanique</em></li>
+                <li><strong>Transmettre :</strong> roues → <em>Energie cinétique</em></li>
+              </ul>
+
+              <h4>Fonctionnement (suivi de ligne)</h4>
+              <p><strong>robot immobile</strong> → <strong>Suivre la ligne</strong> → <strong>robot suivant la ligne</strong>.</p>
+            `
+          }
+        }
+      },
+      emc: {
+        label: "EMC",
+        icon: "⚖️",
+        desc: "Constitution de 1958, Règles démocratiques, Pouvoirs & Principes",
+        subthemes: {
+          emc_constitution_jeu: {
+            title: "1. Constitution 1958 & règles",
+            html: `
+              <h3>Introduction / Repères en haut de page</h3>
+              <ul>
+                <li><em>La laïcité garantit la liberté de croire ou pas croire : liberté de conscience.</em></li>
+                <li><em>La République reste neutre et traite chacun à égalité.</em></li>
+                <li><em>À l'école publique, les personnels ont un devoir de neutralité.</em></li>
+                <li><em>Les élèves gardent leurs convictions et respectent les règles communes.</em></li>
+              </ul>
+              <h4>I) Une constitution* adoptée en 1958</h4>
+              <ul>
+                <li>La constitution* de la Vème République a été adoptée en 1958, date du retour au pouvoir du général de Gaulle.</li>
+                <li>Depuis cette date, le texte a été modifié à 25 reprises. Par exemple en 1962, pour acter l'élection du président de la République au suffrage universel direct, en 2000 pour réduire la durée du mandat présidentiel à 5 ans, ou encore en 2024 pour y intégrer le droit à l'avortement. Les modifications témoignent du caractère évolutif de la Constitution.</li>
+                <li><strong>Constitution :</strong> Texte de loi qui définit les institutions politiques d'un État, l'organisation des pouvoirs et énonce des droits et des devoirs.</li>
+              </ul>
+              <h4>II) Une constitution qui définit les règles du jeu démocratique</h4>
+              <ul>
+                <li>La constitution de la Vème République organise les pouvoirs publics et leurs relations.</li>
+                <li>Elle fait référence à des textes qui définissent des droits, des valeurs et des principes fondamentaux. Ainsi, la France est-elle une république <em>« indivisible, laïque, démocratique et sociale »</em>. Les lois doivent être conformes aux valeurs de la devise <em>« liberté, égalité, fraternité »</em>.</li>
+                <li>La laïcité de l'État s'est imposée progressivement depuis la Révolution française pour être reconnue par la loi de séparation des Églises et de l'État de 1905.</li>
+                <li>Les pouvoirs politiques sont indépendants des autorités religieuses.</li>
+                <li><strong>Valeur :</strong> Un idéal que la République défend et cherche à faire respecter.</li>
+                <li><strong>Principe :</strong> une règle fondamentale qui guide l'organisation et le fonctionnement de la République.</li>
+              </ul>
+            `
+          },
+          emc_pouvoirs_principes: {
+            title: "2. Pouvoirs & principes",
+            html: `
+              <h4>III) Une constitution qui garantit la séparation entre les pouvoirs</h4>
+              <ul>
+                <li>La République française est une démocratie. Les citoyens exercent leurs souveraineté en élisant des représentants au suffrage universel.</li>
+                <li>Chaque constitution a des compétences précises, définies par la Constitution, il y a une séparation entre les pouvoirs exécutif, législatif et judiciaire.</li>
+                <li>Le parlement représente les citoyens et vote la loi à la suite d'un parcours démocratique.</li>
+                <li>Le Gouvernement est contrôlé par le Parlement comme en témoigne le fonctionnement des commissions d'enquêtes parlementaires.</li>
+                <li><strong>Démocratie :</strong> Système politique dans lequel le pouvoir appartient au peuple, les pouvoirs sont séparés et les droits de l'Homme respectés.</li>
+                <li><strong>République :</strong> Régime politique dans lequel le pouvoir est exercé par des représentants élus des citoyens.</li>
+              </ul>
+              <h3>Les principes :</h3>
+              <ul>
+                <li><strong>1. Indivisible :</strong> Les mêmes lois s'appliquent sur l'ensemble du territoire français. Tous les citoyens sont égaux devant la loi.</li>
+                <li><strong>2. Laïque :</strong> L'État est neutre envers les religions. Chacun est libre de croire ou de ne pas croire.</li>
+                <li><strong>3. Démocratique :</strong> Le pouvoir appartient au peuple, qui l'exerce notamment par les élections et les référendums. Les pouvoirs sont séparés et les droits de l'Homme respectés.</li>
+                <li><strong>4. Sociale :</strong> La République cherche à réduire les inégalités et organise la solidarité entre les habitants (Sécurité sociale, aides sociales).</li>
+                <li><strong>5. Décentralisée :</strong> L'État partage certaines compétences avec les collectivités territoriales (communes, départements, régions).</li>
+                <li><strong>6. Égalité entre les femmes et les hommes :</strong> La loi favorise l'égal accès des femmes et des hommes aux responsabilités politiques, professionnelles et sociales.</li>
+                <li><strong>7. Respect du développement durable :</strong> Les politiques publiques doivent protéger l'environnement tout en conciliant le développement économique et le progrès social.</li>
+              </ul>
+            `
+          }
+        }
+      },
+      francais: {
+        label: "Français",
+        icon: "🇫🇷",
+        desc: "Modes & temps, Présent, Conditionnel & Système hypothétique",
+        subthemes: {
+          fr_modes_temps_present: {
+            title: "1. Modes, temps & présent",
+            html: `
+              <h3>Suite de la leçon précédente (haut de page)</h3>
+              <ul>
+                <li><em>2. La R. n'est pas certaine de ce qu'il affirme. Adverbes d'intensité = fort. Conditionnel présent = temps de l'incertitude.</em></li>
+                <li><em>3. Certitude</em></li>
+              </ul>
+              <h4>Séance 3 : Le verbe : Modes et temps</h4>
+              <ul>
+                <li><strong>1) Quels modes connaissez-vous ?</strong> Je connais l'indicatif, le subjonctif, l'impératif, l'infinitif, le conditionnel.</li>
+                <li><strong>2) Quels temps connaissez-vous ?</strong> Il y a l'imparfait, le passé simple, le présent, le futur simple, le plus-que-parfait, le passé composé, le futur antérieur, le passé antérieur.</li>
+              </ul>
+              <p><strong>Modes :</strong></p>
+              <ul>
+                <li><strong>Modes personnels</strong> <em>(se conjuguent et ont un pronom personnel)</em> : Indicatif, Subjonctif, Conditionnel, Impératif.</li>
+                <li><strong>Modes impersonnels</strong> <em>(pas de pronom personnel)</em> : Infinitif, Participe.</li>
+              </ul>
+              <p><strong>Temps (indicatif) :</strong></p>
+              <ul>
+                <li><strong>Temps simples :</strong> Présent (<em>je bois</em>), futur simple (<em>je boirai</em>), passé simple (<em>je bus</em>), imparfait (<em>je buvais</em>).</li>
+                <li><strong>Temps composés :</strong> futur antérieur (<em>j'aurai bu</em>), plus-que-parfait (<em>j'avais bu</em>), passé composé (<em>j'ai bu</em>), passé antérieur (<em>j'eus bu</em>).</li>
+              </ul>
+              <h4>Tableau (suite) &amp; Les valeurs du présent de l'indicatif</h4>
+              <ul>
+                <li><strong>Modes personnels :</strong> Indicatif (<em>je viens / viendrais</em>), Impératif (<em>viens</em>), Subjonctif (<em>vienne (que)</em>), Conditionnel (<em>viendrais</em>).</li>
+                <li><strong>Modes impersonnels :</strong> Infinitif (<em>-&gt; venir</em>) ; Participe (<em>-&gt; venue (passé)</em>, <em>-&gt; Étant venue (passé)</em>, <em>-&gt; (En) venant (présent)</em> ; <em>en + participe passé = gérondif</em>).</li>
+              </ul>
+              <p><strong>Les valeurs du présent de l'indicatif :</strong></p>
+              <ul>
+                <li><strong>Actualité, énonciation :</strong> <em>Je suis en train de faire ce que je dis.</em></li>
+                <li><strong>Passé proche, Futur proche :</strong> <em>-&gt; Une action très proche du présent.</em></li>
+                <li><strong>Répétition, habitude :</strong> <em>Une action qui arrive souvent.</em></li>
+                <li><strong>Description :</strong> <em>-&gt; le locuteur explique ce qu'il voit.</em></li>
+                <li><strong>Narration :</strong> <em>-&gt; Dans une histoire au présent.</em> / <em>-&gt; De manière ponctuelle dans un texte au passé pour faire avancer l'action et donner du rythme.</em></li>
+                <li><strong>Vérité générale :</strong> <em>-&gt; Quelque chose qu'on ne peut réfuter, contredire.</em></li>
+              </ul>
+            `
+          },
+          fr_conditionnel_hypothese: {
+            title: "2. Conditionnel & hypothèse",
+            html: `
+              <h3>Séance 6 : Le conditionnel présent, passé et ses valeurs</h3>
+              <h4>I. La formation du conditionnel</h4>
+              <p><strong>1. Le conditionnel présent</strong></p>
+              <ul>
+                <li><em>Je chantais</em> (Imparfait) + <em>Je chanterai</em> (futur) = <em>Je chanterais</em>.</li>
+                <li>Pour former un verbe conjugué au conditionnel présent, on additionne le radical d'un verbe conjugué au futur simple de l'indicatif et les terminaisons de l'imparfait.</li>
+                <li>Pour m'aider à le conjuguer, je peux imaginer une hypothèse : <em>« Si j'étais … je … »</em>.</li>
+              </ul>
+              <p><strong>II. Le conditionnel passé</strong></p>
+              <ul>
+                <li><em>J'avais chanté</em> (plus-que-parfait) + <em>J'aurais chanté</em> (futur antérieur) = <em>J'aurais chanté</em> (conditionnel passé).</li>
+                <li>Le conditionnel passé est un temps composé (auxiliaire + participe passé). Pour former l'auxiliaire, c'est la même chose, j'additionne le radical d'un verbe conjugué au futur et les terminaisons de l'imparfait.</li>
+                <li><strong>Avoir au conditionnel passé :</strong> <em>j'aurais eu, tu aurais eu, il aurait eu, nous aurions eu, vous auriez eu, ils auraient eu.</em></li>
+                <li><strong>Aller :</strong> <em>je serais allé(e), tu serais allé(e), il serait allé, nous serions allés, vous seriez allés, ils seraient allés.</em></li>
+              </ul>
+              <h4>Valeurs &amp; Système hypothétique (Soumis à une condition)</h4>
+              <ul>
+                <li><strong>Fait incertain -&gt;</strong> <em>L'Homme serait de retour chez lui.</em></li>
+                <li><strong>Fait imaginaire, rêvé, regret -&gt;</strong> <em>J'aurais voulu être un artiste.</em></li>
+                <li><strong>Demande polie, souhait :</strong> <em>J'aurais voulu vous parler.</em></li>
+              </ul>
+              <p><strong>Système hypothétique (Soumis à une condition) :</strong></p>
+              <ul>
+                <li>Dans la proposition subordonnée introduite par <strong>« si »</strong>, le verbe n'est <strong>jamais conjugué au conditionnel</strong>, il est à l'<strong>imparfait de l'indicatif</strong>. On ne dit pas <em>« si j'aurais… »</em> mais <em>« si j'avais… »</em>.</li>
+                <li><strong>Éventuel :</strong> Si tu t'entraînes… (présent de l'indicatif) → … tu réussiras. (futur de l'indicatif).</li>
+                <li><strong>Potentiel / possible :</strong> Si tu t'entraînais… (imparfait de l'indicatif) → … tu réussirais. (présent du conditionnel).</li>
+                <li><strong>Irréel du présent :</strong> Si j'étais riche… (imparfait de l'indicatif) → … je ferais le tour du monde. (présent du conditionnel).</li>
+                <li><strong>Irréel du passé :</strong> Si j'avais été riche… (plus-que-parfait de l'indicatif) → … j'aurais fait le tour du monde (conditionnel passé).</li>
+              </ul>
+            `
+          }
+        }
+      },
+      allemand: {
+        label: "Allemand",
+        icon: "🇩🇪",
+        desc: "Verbes irréguliers, Das Passiv, Cause (denn/weil) & But (Wozu)",
+        subthemes: {
+          de_verbes_forts: {
+            title: "1. Verbes forts & irréguliers",
+            html: germanVerbsHtmlTable
+          },
+          de_das_passiv: {
+            title: "2. Das Passiv (La voix passive)",
+            html: `
+              <h3>Das Passiv</h3>
+              <ul>
+                <li>À la voix passive, le sujet subit l'action. Le passif se forme avec l'auxiliaire <strong>« werden »</strong> et le participe passé du verbe à la fin.</li>
+                <li><em>z.B. : 1971 wurde der Airbag von Mercedes Benz erfunden.</em></li>
+                <li>On peut indiquer qui est l'auteur de l'action (qui, l'inventeur) en introduisant le complément d'agent par la préposition <strong>von + datif</strong>.</li>
+                <li>On utilise très souvent le passif pour décrire les étapes d'une invention, le processus de fabrication d'une entreprise, etc.</li>
+              </ul>
+              <h4>Vocabulaire &amp; exemples :</h4>
+              <p><strong>Vok :</strong> der VW-Käfer = la coccinelle - der Kühlschrank = le frigo</p>
+              <ul>
+                <li>Eine Hausfrau Melitta Bentz / 1908 / der Kaffeefilter / entwerfen</li>
+                <li>Ein Ingenieur Ferdinand Porsche / 1938 / der VW-Käfer* / bauen</li>
+                <li>Ein Ingenieur Carl von Linde / 1876 / der Kühlschrank* / erfinden</li>
+                <li>Die Ingenieure Jürgen Dethloff und Helmut Gröttrup / 1969 / die Chipkarte / produzieren</li>
+              </ul>
+            `
+          },
+          de_cause_wettbewerbe: {
+            title: "3. Wettbewerbe & Cause (denn/weil)",
+            html: `
+              <h3>An welchem Wettbewerb möchtest du teilnehmen ? Warum ?</h3>
+              <p>Pour exprimer la cause, je peux utiliser :</p>
+              <ul>
+                <li>La conjonction de coordination <strong>« denn » + S + V2</strong>.<br/>
+                <em>z.B. : Ich möchte an « Supertalent » teilnehmen, denn ich singe sehr gern.</em></li>
+                <li>La conjonction de subordination <strong>« weil » + Verbe</strong> <em>(en fin de proposition)</em>.<br/>
+                <em>z.B. : Ich möchte an « Jugend forscht » teilnehmen, weil ich viele Experimente…</em></li>
+                <li>Les adverbes <strong>« deshalb, deswegen, darum » + V2</strong> <em>(qui renvoient à une cause déjà mentionnée)</em>.<br/>
+                <em>z.B. : Ich laufe gern, deshalb möchte ich am « Citylauf Slam » teilnehmen.</em></li>
+              </ul>
+            `
+          },
+          de_wozu_um_zu: {
+            title: "4. Wozu & um...zu (Particules)",
+            html: `
+              <h3>Wozu machen sie bei « Jugend forscht » mit ?</h3>
+              <ul>
+                <li>Pour répondre à la question commençant par <strong>« Wozu »</strong> (= dans quel but), on utilise une <strong>proposition subordonnée infinitive (PSI)</strong>.</li>
+                <li>Elle est composée de <strong>« um »</strong> et de <strong>« zu » + infinitif</strong>.</li>
+                <li><em>z.B. : Sie machen bei JF mit, um einen Preis zu gewinnen.</em></li>
+                <li><strong>!/! Tous les verbes à particule séparable, on glisse le « zu » entre la particule et le verbe.</strong><br/>
+                <em>z.B. : teilzunehmen / Rad zu fahren</em></li>
+              </ul>
+            `
           }
         }
       },
@@ -1171,208 +2136,96 @@
         icon: "🗺️",
         desc: "Aires urbaines (Toulouse) & Faible densité (Corrèze)",
         subthemes: {
-          aires_urbaines: {
-            title: "1. Les aires urbaines",
-            html: `<ul><li>En <strong>2023</strong>, <strong>93,5 % des Français</strong> vivent dans une AAV (Toulouse ; seuil INSEE 75 % des actifs).</li></ul>`
-          },
-          faible_densite: {
-            title: "2. Espaces de faible densité",
-            html: `<ul><li><strong>Corrèze</strong> (&lt; 30 hab./km²), néoruraux, rurbanisation, tourisme vert, France services, déprise agricole.</li></ul>`
-          }
-        }
-      },
-      emc: {
-        label: "EMC",
-        icon: "⚖️",
-        desc: "La Constitution de 1958 & les 7 principes",
-        subthemes: {
-          constitution_republique: {
-            title: "Constitution de 1958 & Principes",
-            html: `<ul><li>Adoptée en <strong>1958</strong>, modifiée 25 fois, séparation des pouvoirs, loi de 1905 et 7 principes de la République.</li></ul>`
-          }
-        }
-      },
-      techno: {
-        label: "Technologie",
-        icon: "💻",
-        desc: "mBot, Actionneurs & Énergies, Cyberspace & IA",
-        subthemes: {
-          energie_actionneurs: {
-            title: "5. Énergies & Actionneurs",
-            html: `<ul><li>Vérin (mouvement rectiligne), DEL (lumière), pompe à eau, haut-parleur (son).</li></ul>`
-          },
-          robot_mbot: {
-            title: "6. Étude du robot mBot",
-            html: `<ul><li>Acquérir (capteur ligne) → Traiter (carte) → Communiquer (LED RGB) ; Alimenter (pile) → Distribuer → Convertir (moteurs) → Transmettre (roues).</li></ul>`
-          },
-          cyberspace_ia: {
-            title: "1-4. Cyberspace, 2FA, IA & Capteurs",
-            html: `<ul><li>3 couches du cyberspace, mot de passe + 2FA, adresse IP, prompt/itération IA, capteur vs actionneur.</li></ul>`
-          }
-        }
-      },
-      allemand: {
-        label: "Allemand",
-        icon: "🇩🇪",
-        desc: "Verbes forts, Passif, Cause, But & Concours",
-        subthemes: {
-          passif_cause_but: {
-            title: "Passif, Cause (denn/weil/deshalb) & But",
-            html: `<ul><li>Passif : <em>werden</em> + participe passé à la fin (auteur : <em>von + datif</em>). Cause : <em>denn</em> (S+V2), <em>weil</em> (verbe à la fin), <em>deshalb</em> (V2). But : <em>um ... zu + infinitif</em>.</li></ul>`
-          }
-        }
-      },
-      francais: {
-        label: "Français",
-        icon: "✍️",
-        desc: "Système hypothétique, Conditionnel, Modes & Présent",
-        subthemes: {
-          systeme_hypothesique: {
-            title: "8. Système hypothétique & Conditionnel",
-            html: `<ul><li>Jamais de conditionnel après <strong>« si »</strong> ! Irréel du présent : <em>si + imparfait → conditionnel présent</em>. Irréel du passé : <em>si + plus-que-parfait → conditionnel passé</em>.</li></ul>`
-          },
-          modes_present_cond: {
-            title: "5-7. Modes, Valeurs du présent & Conditionnel",
-            html: `<ul><li>Modes personnels/impersonnels, valeurs du présent, conditionnel présent et passé.</li></ul>`
-          }
-        }
-      },
-      maths: {
-        label: "Maths + Schémas",
-        icon: "📐",
-        desc: "Puissances, Pythagore, Thalès, Fractions & Fonctions",
-        subthemes: {
-          puissances_proprietes: {
-            title: "9. Puissances : Propriétés 2, 3 & 4",
-            html: `<ul><li>aᵐ / aⁿ = aᵐ⁻ⁿ ; (aᵐ)ⁿ = aᵐˣⁿ ; (a × b)ⁿ = aⁿ × bⁿ.</li></ul>`
-          },
-          pythagore_droites: {
-            title: "10. Pythagore, Réciproque & Droites",
-            html: `<ul><li>Calcul de longueur, réciproque de Pythagore (BC² = AB² + AC²), droites parallèles et perpendiculaires.</li></ul>`
-          },
-          agrandissement_thales: {
-            title: "11. Agrandissement-Réduction & Thalès",
-            html: `<ul><li>Rapport k &gt; 0, configurations de Thalès et calcul de longueurs.</li></ul>`
-          }
-        }
-      },
-      physique: {
-        label: "Sciences Physiques",
-        icon: "🔬",
-        desc: "Solutions acides, neutres & basiques (pH, H⁺/OH⁻), Atome, Ions & Big Bang",
-        subthemes: {
-          solutions_ph: {
-            title: "6. Solutions acides, neutres & basiques (Ch. 4)",
+          aires_urbaines_complet: {
+            title: "1. Les aires urbaines (Toulouse)",
             html: `
-              <h3>Le potentiel hydrogène (pH)</h3>
+              <h3>Les aires urbaines, une nouvelle géographie de la France mondialisée</h3>
+              <h4>I) Étude de cas : les caractéristiques d'une aire urbaine : Toulouse</h4>
               <ul>
-                <li><strong>Définition :</strong> le <strong>pH</strong> d'une solution est une grandeur <strong>sans unité</strong> dont la valeur varie entre <strong>0 et 14</strong>.</li>
-                <li><strong>Nature selon le pH :</strong> pH &lt; 7 = <strong>acide</strong> ; pH = 7 = <strong>neutre</strong> ; pH &gt; 7 = <strong>basique</strong>.</li>
-                <li><strong>Mesure :</strong> au <strong>papier pH</strong> ou au <strong>pH-mètre</strong> étalonné (rinçage de l'électrode à l'eau du robinet entre deux mesures ; plus précis mais plus long).</li>
+                <li>En 2023, 93,5 % des Français vivent dans une aire d'attraction d'une ville (AAV). Les couronnes peuvent comprendre des communes rurales.</li>
+                <li>L'étalement urbain consomme des espaces agricoles et naturels, et accroît souvent les besoins de déplacements.</li>
+                <li>Aire urbaine : Ville-centre + banlieue (= pôle urbain) + couronne périurbaine. Depuis 2020, l'Insee utilise l'AAV : un pôle et une couronne dont au moins 75 % des actifs travaillent dans le pôle.</li>
+                <li>Étalement urbain : extension de la surface urbanisée.</li>
               </ul>
-              <h3>Les ions responsables du pH</h3>
+              <h4>III Des espaces et des modes de vie diversifiés</h4>
               <ul>
-                <li><strong>Acide :</strong> davantage d'ions hydrogène <strong>H⁺</strong> que d'ions hydroxyde <strong>OH⁻</strong> (H⁺ responsables de l'acidité).</li>
-                <li><strong>Neutre :</strong> autant d'ions <strong>H⁺</strong> que d'ions <strong>OH⁻</strong>.</li>
-                <li><strong>Basique :</strong> davantage d'ions <strong>OH⁻</strong> que d'ions <strong>H⁺</strong> (OH⁻ responsables de la basicité).</li>
+                <li><strong>Périurbanisation :</strong> extension de l'urbanisation et de l'influence des villes dans leurs espaces périphériques.</li>
+                <li><strong>Migrations pendulaires :</strong> allers-retours quotidiens entre le domicile et le lieu de travail.</li>
+                <li><strong>Métropolisation :</strong> concentration croissante des populations, des activités stratégiques et des fonctions de commandement dans les grandes métropoles.</li>
               </ul>
             `
           },
-          atome_molecules: {
-            title: "4. L'atome & les molécules (Ch. 2)",
-            html: `<ul><li>Molécules (H₂O, CO₂, CH₄, C₁₂H₂₆O₁₁), neutralité électrique, structure lacunaire (10⁻¹⁰ m vs 10⁻¹⁵ m), notation A/Z X et isotopes.</li></ul>`
-          },
-          ions_tests: {
-            title: "5. Les ions, sécurité & tests (Ch. 3)",
-            html: `<ul><li>Cations (+) et anions (-), ions monoatomiques (Cu²⁺) et polyatomiques (SO₄²⁻), pictogrammes de sécurité et tests caractéristiques (soude et nitrate d'argent).</li></ul>`
-          },
-          histoire_univers: {
-            title: "1. Histoire de l'Univers & Big Bang",
-            html: `<ul><li>Big Bang (~13,7 milliards d'années), fond diffus cosmologique (~380 000 ans), matière noire et énergie noire.</li></ul>`
-          },
-          elements_chimiques: {
-            title: "2. Éléments chimiques & Terres rares",
-            html: `<ul><li>118 éléments (dont 94 naturels), Mendeleïev, nucléosynthèses et terres rares.</li></ul>`
-          },
-          observation_astronomique: {
-            title: "3. Notation scientifique",
-            html: `<ul><li>Écriture a × 10ⁿ avec 1 ≤ a &lt; 10 et n entier.</li></ul>`
+          faible_densite_complet: {
+            title: "2. Faible densité & atouts (Corrèze)",
+            html: `
+              <h3>Les espaces de faible densité et leurs atouts</h3>
+              <ul>
+                <li>Les espaces de faible densité comptent peu d'habitants, souvent moins de 30 habitants par km².</li>
+                <li><strong>Exode rural :</strong> départ durable des habitants des campagnes vers les villes.</li>
+                <li><strong>Tourisme vert :</strong> activité touristique en milieu rural.</li>
+                <li><strong>Néoruraux :</strong> habitants venant des villes qui s'installent à la campagne.</li>
+                <li><strong>Rurbanisation :</strong> développement des villages situés à proximité des espaces urbains.</li>
+                <li><strong>Déprise agricole :</strong> abandon ou diminution de l'activité agricole.</li>
+                <li><strong>Friche :</strong> terrain autrefois utilisé, aujourd'hui abandonné.</li>
+                <li><strong>Enclavement :</strong> difficulté d'accès à un territoire.</li>
+              </ul>
+            `
           }
         }
       },
       svt: {
         label: "SVT",
         icon: "🧬",
-        desc: "Microbes, Immunité, LT tueurs, Prévention, Vaccination & Lexique",
+        desc: "LT tueurs, Schéma bilan, Leçon 3 Prévention, Mémoire & Lexique",
         subthemes: {
-          microbes_contamination: {
-            title: "1. Microbes, microbiote & contamination (L1)",
+          page1_lt_tueurs: {
+            title: "Page 1 : Lymphocytes T tueurs",
             html: `
-              <h3>Microorganismes et microbiote</h3>
+              <h3>Exercice : l'action des lymphocytes T sur les cellules infectées par un virus</h3>
+              <p>D'après le graphique, on peut voir que la quantité de virus augmente les premiers jours pour atteindre un pic le quatrième jour puis elle diminue car celle des lymphocytes T commence à augmenter.</p>
+              <p>Les lymphocytes T deviennent des lymphocytes T tueurs qui entrent en contact direct avec les cellules infectées par un virus. Ils tuent la cellule infectée en lui envoyant des substances chimiques. C'est le « baiser de la mort ».</p>
+            `
+          },
+          page2_schema_bilan: {
+            title: "Page 2 : Schéma bilan défense",
+            html: `
+              <h3>Schéma bilan : Réactions de défense de l'organisme</h3>
               <ul>
-                <li><strong>3 types de microorganismes :</strong> champignons (les plus grands), bactéries, et virus (les plus petits), présents dans l'air, l'eau, le sol, sur les objets et sur/dans le corps.</li>
-                <li><strong>Pathogènes vs utiles :</strong> microbes pathogènes (provoquent des maladies, ex. virus du rhume, tétanos) ; microbes utiles (ferments lactiques du yaourt, levure du boulanger, pénicillium).</li>
-                <li><strong>Microbiote :</strong> microorganismes (surtout bactéries) hébergés par le corps (peau, muqueuses du nez, de la bouche, de l'intestin grêle, du vagin, voies respiratoires). Il protège contre les pathogènes, renforce le système immunitaire et aide à éviter certaines maladies (diabète, obésité) ; il évolue selon l'âge, l'alimentation, le tabac ou les antibiotiques.</li>
-              </ul>
-              <h3>Contamination et multiplication bactérienne</h3>
-              <ul>
-                <li><strong>Contamination :</strong> transmission d'un microbe d'un individu à l'autre (directement ou indirectement) en franchissant une <strong>barrière naturelle</strong> (peau, muqueuses nasale, buccale, intestinale, génitale).</li>
-                <li><strong>Exemples :</strong> choléra (bactérie, eau impropre), tétanos (bactérie, coupure/piqûre), grippe (virus, voie aérienne), listériose (bactérie, fromage/aliments contaminés), syphilis (bactérie, voie sexuelle), SIDA / VIH et hépatite B (virus, voie sexuelle/sang), salmonellose (bactérie, aliments contaminés), Covid (virus, voie aérienne).</li>
-                <li><strong>Multiplication :</strong> les bactéries se multiplient rapidement en se divisant en 2.</li>
+                <li><strong>Phagocytose (rapide, non spécifique) :</strong> adhésion, ingestion, digestion par les enzymes digestives et rejet des déchets.</li>
+                <li><strong>LB :</strong> sécrétion d'anticorps (en forme de Y) → agglutination (neutralisation des antigènes) favorisant le travail des phagocytes.</li>
+                <li><strong>LT :</strong> lymphocytes T tueurs → destruction des cellules infectées par un virus (« baiser de la mort »).</li>
               </ul>
             `
           },
-          elimination_immunite: {
-            title: "2. Élimination des microbes & LT tueurs (L2)",
+          page3_lecon3_prevention: {
+            title: "Page 3 : Leçon 3 Prévention",
             html: `
-              <h3>Phagocytose &amp; anticorps (LB)</h3>
-              <ul>
-                <li><strong>Phagocytose (4 étapes) :</strong> réaction rapide et non spécifique par les phagocytes (<strong>1) Adhésion</strong>, <strong>2) Ingestion</strong>, <strong>3) Digestion</strong>, <strong>4) Rejet des déchets</strong>).</li>
-                <li><strong>Lymphocytes B &amp; anticorps :</strong> reconnaissent un antigène spécifique et sécrètent des <strong>anticorps</strong> en forme de <strong>Y</strong> qui neutralisent les microbes par <strong>agglutination</strong> et favorisent leur phagocytose.</li>
-              </ul>
-              <h3>Action des lymphocytes T tueurs (« baiser de la mort »)</h3>
-              <ul>
-                <li><strong>Graphique (virus / LT) :</strong> la quantité de virus augmente les premiers jours (pic vers le 4e jour) puis diminue lorsque la quantité de <strong>lymphocytes T</strong> augmente.</li>
-                <li><strong>Mode d'action :</strong> les lymphocytes T deviennent des <strong>lymphocytes T tueurs</strong> qui reconnaissent spécifiquement les cellules infectées par un virus (grâce aux antigènes viraux à leur surface), entrent en contact direct avec elles et les détruisent en leur envoyant des <strong>substances chimiques</strong> : c'est le <strong>« baiser de la mort »</strong>.</li>
-              </ul>
-              <h3>Bilan des réactions de défense de l'organisme</h3>
-              <ul>
-                <li><strong>1ère réaction (rapide, non spécifique) :</strong> phagocytose (adhésion, ingestion, digestion par enzymes digestives et rejet des déchets).</li>
-                <li><strong>Défense spécifique (lente) :</strong> lymphocytes B (sécrétion d'anticorps en Y → agglutination / neutralisation → phagocytose) et lymphocytes T tueurs (destruction des cellules infectées par un virus = « baiser de la mort ») pour <strong>arrêter l'infection</strong>.</li>
-              </ul>
+              <h3>Leçon 3 : Lutter contre les infections et limiter la contamination</h3>
+              <p>L'<strong>antisepsie</strong> consiste à tuer localement les microorganismes à l'aide de produits antiseptiques et donc de limiter ou arrêter une infection.</p>
+              <p>L'<strong>asepsie</strong> est l'ensemble des mesures pour éliminer et prévenir toute présence de microorganismes dans un lieu ou sur un objet donné.</p>
             `
           },
-          prevention_vaccination: {
-            title: "3. Prévention, asepsie, antisepsie & vaccination (L3)",
+          page4_memoire_vaccins: {
+            title: "Page 4 : Mémoire & rappels (4 à 7)",
             html: `
-              <h3>Antisepsie et asepsie</h3>
-              <ul>
-                <li><strong>Antisepsie :</strong> consiste à <strong>tuer localement</strong> les microorganismes à l'aide de produits <strong>antiseptiques</strong> afin de limiter ou d'arrêter une infection.</li>
-                <li><strong>Asepsie :</strong> ensemble des mesures pour <strong>éliminer et prévenir toute présence</strong> de microorganismes dans un lieu ou sur un objet donné.</li>
-              </ul>
-              <h3>Mesures individuelles, collectives &amp; vaccination</h3>
-              <ul>
-                <li><strong>Mesures individuelles et collectives :</strong> se laver les mains, utiliser un préservatif, campagnes de prévention, vaccination, bon usage des antibiotiques, moustiquaires…</li>
-                <li><strong>Mémoire immunitaire et lymphocytes B mémoire :</strong> lors d'un deuxième contact avec le même microbe, les réactions spécifiques sont plus rapides et plus efficaces grâce aux <strong>lymphocytes B mémoire</strong> (réponse secondaire).</li>
-                <li><strong>Rappels de vaccins :</strong> faire des rappels de vaccins stimule les lymphocytes B mémoire qui produisent des anticorps rapidement et en grande quantité, protégeant durablement pendant plusieurs années.</li>
-              </ul>
+              <h3>Mémoire immunitaire et vaccination</h3>
+              <p>Le système immunitaire fabrique des <strong>lymphocytes B mémoire</strong> qui interviennent lors d'un deuxième contact avec le même antigène (réponse secondaire). Les rappels de vaccins stimulent les lymphocytes B mémoire pour maintenir un taux d'anticorps élevé.</p>
             `
           },
-          lexique_svt: {
-            title: "4. Lexique & définitions clés SVT",
+          page5_lexique: {
+            title: "Page 5 : Lexique (DL 17/20)",
             html: `
+              <h3>Lexique : — DL 17/20</h3>
               <ul>
-                <li><strong>Microbes :</strong> bactérie, virus, champignon.</li>
-                <li><strong>Microbiote :</strong> bactérie hébergée par le corps qui a un rôle bénéfique pour l'organisme.</li>
-                <li><strong>Phagocyte :</strong> globule blanc qui avale n'importe quel microbe (phagocytose).</li>
-                <li><strong>Lymphocyte B :</strong> globule blanc spécifique d'un antigène, qui combat et crée les anticorps.</li>
-                <li><strong>Lymphocyte T :</strong> globule blanc spécifique d'un antigène et qui détruit les cellules déjà infectées (par un virus).</li>
+                <li><strong>microbes :</strong> bactérie, virus, champignon.</li>
+                <li><strong>microbiote :</strong> bactérie hébergée par le corps qui a un rôle bénéfique pour l'organisme.</li>
+                <li><strong>phagocyte :</strong> globule blanc qui avale n'importe quel microbe.</li>
+                <li><strong>lymphocyte B :</strong> globule blanc spécifique d'un antigène, qui crée les anticorps.</li>
+                <li><strong>lymphocyte T :</strong> globule blanc spécifique d'un antigène qui détruit les cellules infectées par un virus.</li>
                 <li><strong>Antigène :</strong> molécule à la surface des microbes qui agresse le corps.</li>
                 <li><strong>Anticorps :</strong> molécule en forme de Y qui bloque un antigène précis.</li>
-                <li><strong>Séropositif :</strong> personne qui possède des anticorps contre un virus précis, ce qui montre qu'elle a été infectée.</li>
-                <li><strong>Agglutination :</strong> anticorps qui se fixent de manière spécifique sur les antigènes des microbes pour les neutraliser.</li>
-                <li><strong>Asepsie :</strong> ensemble des mesures pour éliminer et prévenir toute présence de microorganismes dans un lieu ou sur un objet donné.</li>
-                <li><strong>Antisepsie :</strong> tuer localement les microorganismes à l'aide de produits antiseptiques pour limiter ou arrêter une infection.</li>
+                <li><strong>Séropositif :</strong> personne qui possède des anticorps contre un virus précis, montrant qu'elle a été infectée.</li>
+                <li><strong>agglutination :</strong> anticorps qui se fixe sur les antigènes pour les neutraliser.</li>
               </ul>
             `
           }
@@ -1399,52 +2252,139 @@
 
     function buildSubthemeQuestions(subKey, count) {
       const baseBank = {
-        elimination_immunite: [
-          ["Comment agissent les lymphocytes T tueurs sur les cellules infectées par un virus ?", ["Ils entrent en contact direct et envoient des substances chimiques (« baiser de la mort »)", "Ils fabriquent des anticorps en forme de Y", "Ils font baisser le pH", "Ils avalent les globules rouges"], 0, "Les lymphocytes T tueurs détruisent les cellules infectées par un virus par contact en envoyant des substances chimiques (« baiser de la mort »)."],
-          ["Que montre le graphique comparant le virus et les lymphocytes T lors d'une infection virale ?", ["La quantité de virus diminue après son pic lorsque la quantité de lymphocytes T augmente", "La quantité de virus augmente sans jamais diminuer", "Les lymphocytes T disparaissent dès le 2e jour", "Aucune relation entre les deux"], 0, "Lorsque les lymphocytes T augmentent, la quantité de virus diminue car les cellules infectées sont détruites."],
-          ["Quelles sont les 4 étapes de la phagocytose dans l'ordre ?", ["Adhésion, ingestion, digestion, rejet des déchets", "Ingestion, adhésion, rejet, digestion", "Digestion, adhésion, ingestion, sécrétion", "Rejet, digestion, ingestion, adhésion"], 0, "La phagocytose suit 4 étapes : adhésion, ingestion, digestion et rejet des déchets."]
+        maths_fractions: [
+          ["Quel est le résultat de 4/3 + 2/5 dans ton exemple ?", ["26/15", "6/8", "8/15", "11/4"], 0, "On réduit au même dénominateur 15 : 20/15 + 6/15 = 26/15."],
+          ["Diviser par un nombre revient à…", ["Multiplier par son inverse", "Ajouter son opposé", "Diviser par son carré", "Soustraire le numérateur"], 0, "Règle : diviser par un nombre revient à multiplier par son inverse (ex. 3/5 ÷ 2/3 = 3/5 × 3/2 = 9/10)."],
+          ["Dans quel ordre effectue-t-on les opérations ?", ["Parenthèses/crochets → puissances → multiplications/divisions → additions/soustractions", "Additions → multiplications → parenthèses → puissances", "De la droite vers la gauche uniquement", "Puissances → additions → divisions"], 0, "Ordre des priorités : parenthèses/crochets, puis puissances, puis multiplications/divisions, puis additions/soustractions."]
         ],
-        prevention_vaccination: [
-          ["Quelle est la différence entre antisepsie et asepsie ?", ["Antisepsie = tuer localement avec un antiseptique ; asepsie = éliminer et prévenir toute présence de microbes dans un lieu/objet", "Antisepsie = vaccination ; asepsie = antibiotique", "Elles signifient exactement la même chose", "Antisepsie = nettoyer une table ; asepsie = avaler un sirop"], 0, "L'antisepsie tue localement les microbes (antiseptique), tandis que l'asepsie élimine et prévient toute présence de microbes dans un lieu ou sur un objet."],
-          ["À quoi servent les rappels de vaccins et les lymphocytes B mémoire ?", ["À stimuler les lymphocytes B mémoire pour produire rapidement des anticorps et protéger durablement", "À empêcher la phagocytose", "À remplacer les globules rouges", "À augmenter le pH"], 0, "Les rappels vaccinaux stimulent les lymphocytes B mémoire qui produisent des anticorps rapidement et protègent pendant plusieurs années."]
+        maths_fonctions: [
+          ["Pour f : x → 3x² − 2x + 1, que vaut f(4) ?", ["41", "48", "39", "85"], 0, "f(4) = 3×4² − 2×4 + 1 = 48 − 8 + 1 = 41."],
+          ["Pour g : x → (2x + 3)(3x − 5), que vaut g(−4) ?", ["85", "−85", "41", "17"], 0, "g(−4) = (−8 + 3)(−12 − 5) = (−5)(−17) = 85."],
+          ["Dans l'exemple d'énergie cinétique d'un objet de 100 kg, quelle est la fonction E ?", ["E : x → 50x²", "E : x → 100x", "E : x → 25x²", "E : x → 50 + x²"], 0, "E = (1/2) × 100 × v² = 50 × v², soit la fonction E : x → 50x²."]
         ],
-        lexique_svt: [
-          ["Que signifie être « séropositif » pour un virus donné ?", ["Posséder des anticorps contre ce virus, ce qui montre qu'on a été infecté", "Avoir plus de globules rouges que de globules blancs", "Avoir un pH supérieur à 7", "Ne pas avoir de microbiote"], 0, "Une personne séropositive possède des anticorps contre un virus précis, montrant qu'elle a été infectée."],
-          ["Quelle est la différence entre un lymphocyte B et un lymphocyte T ?", ["Lymphocyte B = crée des anticorps ; lymphocyte T = détruit les cellules déjà infectées", "Lymphocyte B = avale tout ; lymphocyte T = globule rouge", "Lymphocyte B = microbe ; lymphocyte T = antigène", "Aucune différence"], 0, "Le lymphocyte B fabrique des anticorps spécifiques ; le lymphocyte T détruit les cellules infectées (notamment par un virus)."]
+        maths_puissances_proprietes: [
+          ["Que vaut 4⁻² et comment s'écrit 92 000 en notation scientifique ?", ["4⁻² = 0,0625 (1/16) ; 92 000 = 9,2 × 10⁴", "4⁻² = −8 ; 92 000 = 92 × 10³", "4⁻² = 16 ; 92 000 = 0,92 × 10⁵", "4⁻² = 0,25 ; 92 000 = 9,2 × 10³"], 0, "a⁻ⁿ = 1/aⁿ donc 4⁻² = 1/16 = 0,0625 ; et 92 000 = 9,2 × 10⁴."],
+          ["Quelles sont les formules des propriétés 1 et 2 des puissances ?", ["aᵐ × aⁿ = a^(m+n) et aᵐ / aⁿ = a^(m−n)", "aᵐ × aⁿ = a^(m×n) et aᵐ / aⁿ = a^(m+n)", "aᵐ × aⁿ = a^(m−n) et aᵐ / aⁿ = a^(m×n)", "aᵐ + aⁿ = a^(m+n)"], 0, "Propriété 1 : aᵐ × aⁿ = a^(m+n) ; Propriété 2 : aᵐ / aⁿ = a^(m−n)."],
+          ["Quelles sont les formules des propriétés 3 et 4 des puissances ?", ["(aᵐ)ⁿ = a^(m×n) et (a × b)ⁿ = aⁿ × bⁿ", "(aᵐ)ⁿ = a^(m+n) et (a × b)ⁿ = a + b", "(aᵐ)ⁿ = a^(m−n) et (a × b)ⁿ = aⁿ + bⁿ", "(aᵐ)ⁿ = aⁿ"], 0, "Propriété 3 : (aᵐ)ⁿ = a^(m×n) ; Propriété 4 : (a × b)ⁿ = aⁿ × bⁿ."]
         ],
-        microbes_contamination: [
-          ["Quels sont les 3 types de microorganismes cités dans le cours de SVT ?", ["Les champignons, les bactéries et les virus", "Les plantes, les poissons et les insectes", "Les globules rouges, les plaquettes et les nerfs", "Les protons, les neutrons et les électrons"], 0, "Il existe 3 types de microorganismes : champignons, bactéries et virus."]
+        maths_pythagore_droites: [
+          ["Dans un triangle ABC rectangle en A avec BC = 10 cm et AC = 6 cm, que vaut AB ?", ["8 cm (AB² = 10² − 6² = 64)", "16 cm", "4 cm", "12 cm"], 0, "D'après le théorème de Pythagore : AB² = 10² − 6² = 100 − 36 = 64, donc AB = √64 = 8 cm."],
+          ["Si (d1) // (d2) et (d3) ⊥ (d2), quelle est la position de (d1) par rapport à (d3) ?", ["(d1) ⊥ (d3)", "(d1) // (d3)", "Elles sont confondues", "On ne peut pas savoir"], 0, "Si deux droites sont parallèles et qu'une 3e droite est perpendiculaire à l'une, alors elle est perpendiculaire à l'autre : (d1) ⊥ (d3)."],
+          ["Si (d1) ⊥ (d2) et (d3) ⊥ (d2), que peut-on dire de (d1) et (d3) ?", ["(d1) // (d3) (parallèles)", "(d1) ⊥ (d3)", "Elles sont sécantes en (d2)", "Aucune relation"], 0, "Si deux droites sont perpendiculaires à une même 3e droite, alors elles sont parallèles : (d1) // (d3)."]
         ],
-        solutions_ph: [
-          ["Comment classe-t-on une solution selon son pH et quels ions sont responsables de l'acidité et de la basicité ?", ["pH < 7 acide (H⁺), pH = 7 neutre, pH > 7 basique (OH⁻)", "pH < 7 basique (OH⁻), pH > 7 acide (H⁺)", "pH < 7 neutre, pH > 7 acide", "Toujours acide si pH > 0"], 0, "pH < 7 = acide (ions H⁺), pH = 7 = neutre, pH > 7 = basique (ions OH⁻)."]
+        maths_agrandissement_reduction: [
+          ["Qu'est-ce qu'agrandir ou réduire une figure ?", ["Construire une figure de même forme en multipliant les longueurs par un nombre k positif", "Ajouter k à chaque longueur", "Changer la forme de la figure", "Diviser les angles par k"], 0, "Agrandir ou réduire une figure consiste à construire une figure de même forme en multipliant les longueurs par un nombre k positif."],
+          ["Dans l'exemple du petit triangle et du grand triangle, quel est le rapport de réduction ?", ["0,5", "4", "2", "1,5"], 0, "Le petit triangle est une réduction du grand triangle de rapport 0,5."]
         ],
-        atome_molecules: [
-          ["Pourquoi un atome est-il électriquement neutre ?", ["Il possède autant de protons (+) que d'électrons (-)", "Il n'a que des neutrons", "Il a plus d'électrons que de protons", "Son noyau est négatif"], 0, "Un atome possède autant de protons (+) que d'électrons (-)."]
+        maths_thales: [
+          ["Dans l'énoncé du théorème de Thalès avec (BM) et (CN) sécantes en A et (BC) // (MN), quelle égalité de rapports est vraie ?", ["AM / AB = AN / AC = MN / BC", "AB / AM = MN / BC = AC / AN", "AM + AN = MN", "AM × BC = AB × MN"], 0, "Si (BM) et (CN) sécantes en A sont coupées par les parallèles (BC) et (MN), alors AM / AB = AN / AC = MN / BC."],
+          ["Dans l'exemple 2 avec (MN) // (TS), 4,5 / 1,8 = 3 / RT = 4 / TS : que valent RT et TS ?", ["RT = 1,2 cm et TS = 1,6 cm", "RT = 2,0 cm et TS = 3,0 cm", "RT = 1,6 cm et TS = 1,2 cm", "RT = 4,5 cm et TS = 1,8 cm"], 0, "RT = 3 × 1,8 ÷ 4,5 = 1,2 cm et TS = 4 × 1,8 ÷ 4,5 = 1,6 cm."]
         ],
-        ions_tests: [
-          ["Qu'est-ce qu'un cation et quel précipité donne Cu²⁺ avec la soude ?", ["Un ion positif (perte d'électrons) ; précipité bleu avec Cu²⁺", "Un ion négatif ; précipité vert", "Un atome neutre ; précipité rouille", "Un gaz ; pas de précipité"], 0, "Un cation est chargé positivement et Cu²⁺ donne un précipité bleu avec la soude."]
+        phys_univers_bigbang: [
+          ["Il y a environ combien d'années est né l'Univers selon le modèle du Big Bang, et quel est l'ordre des planètes du Système solaire ?", ["13,7 milliards d'années ; Mercure, Vénus, Terre, Mars, Jupiter, Saturne, Uranus, Neptune", "4,6 milliards d'années ; Mars, Terre, Vénus, Mercure...", "100 000 ans ; Terre, Lune, Soleil...", "20 milliards d'années ; Jupiter, Saturne, Terre..."], 0, "L'Univers est né il y a environ 13,7 milliards d'années (Big Bang) et les 8 planètes sont Mercure, Vénus, Terre, Mars, Jupiter, Saturne, Uranus et Neptune."],
+          ["Comment appelle-t-on la lumière qui peut circuler librement 380 000 ans après le Big Bang quand se forment les premiers atomes ?", ["Le fond diffus cosmologique", "La matière noire", "Une supernova", "La voie lactée"], 0, "380 000 ans après le Big Bang, les électrons se lient aux noyaux pour former les premiers atomes et la lumière forme le fond diffus cosmologique."],
+          ["Quels noyaux « lourds » sont formés au sein des étoiles, et qu'est-ce qui accélère l'expansion de l'Univers depuis 6 milliards d'années ?", ["Carbone, azote et oxygène ; l'accélération est liée à l'énergie noire", "Uniquement de l'eau et du fer", "Le système solaire", "Les quarks seuls"], 0, "Les premiers noyaux lourds formés dans les étoiles sont le carbone, l'azote et l'oxygène ; l'accélération de l'expansion depuis 6 milliards d'années serait due à l'énergie noire."]
         ],
-        puissances_proprietes: [
-          ["À quoi est égal aᵐ / aⁿ ?", ["aᵐ⁻ⁿ", "aᵐ⁺ⁿ", "aᵐˣⁿ", "(a/b)ᵐ"], 0, "aᵐ / aⁿ = aᵐ⁻ⁿ."]
+        phys_elements_chimiques: [
+          ["Combien d'éléments chimiques sont connus aujourd'hui et combien existent à l'état naturel sur Terre, classés par Dmitri Mendeleïev ?", ["118 éléments connus dont 94 à l'état naturel sur Terre", "94 éléments connus dont 118 naturels", "8 éléments connus", "200 éléments naturels"], 0, "Il y a 118 éléments chimiques connus dont 94 existent à l'état naturel sur Terre, dans la classification périodique de Dmitri Mendeleïev (1834-1907)."],
+          ["Quelles sont les 3 nucléosynthèses et quels sont les éléments les plus abondants dans l'Univers vs sur Terre ?", ["Primordiale (H, He, Li), stellaire (jusqu'au fer), explosive (supernovae, > fer) ; Univers : H et He ; Terre : O, Si, Al, Fe", "Uniquement la nucléosynthèse stellaire ; Terre : H et He", "Aucune différence entre l'Univers et la Terre", "Uniquement l'oxygène dans l'Univers"], 0, "Nucléosynthèse primordiale, stellaire (jusqu'au fer) et explosive (supernovae, éléments plus lourds que le fer). H et He dominent l'Univers ; O, Si, Al et Fe dominent la Terre."],
+          ["Quelle est la notation scientifique de 58 900 000 000 et de 3 980 000 000 000 000 ?", ["5,89 × 10¹⁰ et 3,98 × 10¹⁵", "58,9 × 10⁹ et 398 × 10¹³", "0,589 × 10¹¹ et 3,98 × 10¹²", "5,89 × 10⁷ et 3,98 × 10¹⁰"], 0, "La notation scientifique s'écrit a × 10ⁿ avec 1 ≤ a < 10 : 58 900 000 000 = 5,89 × 10¹⁰ et 3 980 000 000 000 000 = 3,98 × 10¹⁵."]
         ],
-        pythagore_droites: [
-          ["Dans un triangle ABC rectangle en A, quelle égalité vérifie-t-on ?", ["BC² = AB² + AC²", "AB² = BC² + AC²", "AC² = AB² + BC²", "BC = AB + AC"], 0, "BC² = AB² + AC²."]
+        phys_atome_isotopes: [
+          ["Quelle est la différence entre un atome et une molécule, et quelle est la composition de H₂O ?", ["Molécule = assemblage de plusieurs atomes liés ; H₂O = 2 atomes d'hydrogène et 1 atome d'oxygène", "Un atome est toujours composé de 3 molécules", "H₂O = 1 hydrogène et 2 oxygènes", "Aucune différence"], 0, "Une molécule est un assemblage de plusieurs atomes liés entre eux. H₂O est composée de 2 atomes d'hydrogène et 1 atome d'oxygène."],
+          ["Quelles sont les charges des électrons, protons et neutrons, et pourquoi un atome a-t-il une structure lacunaire ?", ["Électron (−), proton (+), neutron (aucune charge) ; atome 10⁵ (100 000) fois plus grand que son noyau → surtout du vide", "Proton (−), électron (+), neutron (+)", "Neutron (−), proton (neutre)", "L'atome est plein sans vide"], 0, "Électron = charge négative, proton = charge positive, neutron = pas de charge électrique. L'atome est 10⁵ fois plus grand que son noyau : structure lacunaire."],
+          ["Dans la notation symbolique A en haut et Z en bas, que représentent A et Z, et que sont des isotopes ?", ["A = nombre de nucléons, Z = nombre de protons ; isotopes = même Z (même élément) mais nombre de neutrons différent", "A = nombre d'électrons, Z = nombre de neutrons", "Isotopes = même nombre de neutrons et Z différent", "A et Z sont égaux dans tous les atomes"], 0, "Z est le numéro atomique (nombre de protons) et A le nombre de masse (nombre de nucléons). Des isotopes ont le même Z mais un nombre de neutrons différent (ex. ¹⁶₈O, ¹⁷₈O, ¹⁸₈O)."]
         ],
-        agrandissement_thales: [
-          ["Qu'est-ce qu'un agrandissement ou une réduction de rapport k (k > 0) ?", ["Multiplier toutes les longueurs par k", "Ajouter k", "Changer la forme", "Diviser les angles"], 0, "Toutes les longueurs sont multipliées par k > 0."]
+        tech_internet_donnees: [
+          ["À quelle couche du cyberspace correspondent l'hameçonnage (phishing), le malware et les sabotages ?", ["Phishing = couche informationnelle ; malware = couche logique/logicielle ; sabotages = couche matérielle", "Phishing = couche matérielle ; malware = couche informationnelle ; sabotages = couche logique", "Tous dans la couche matérielle", "Tous dans la couche logique"], 0, "Phishing → couche informationnelle ; malware → couche logique ou logicielle ; sabotages physiques → couche matérielle."],
+          ["Qu'est-ce qu'un cookie informatique et pourquoi intéresse-t-il les commerçants ?", ["Un petit fichier stocké par un serveur pour collecter les données de navigation et faire de la publicité ciblée", "Un virus qui efface le disque dur", "Un câble réseau", "Un mot de passe"], 0, "Un cookie est un petit fichier stocké par un serveur dans l'ordinateur qui permet de collecter les données de navigation pour de la publicité ciblée."],
+          ["Quelles erreurs éviter sur les mots de passe et qu'est-ce que la double identification ?", ["Éviter prénom + majuscule début + symbole fin ; double identification = code reçu sur un autre appareil", "Mettre uniquement son prénom", "La double identification supprime les mots de passe", "Aucune différence"], 0, "Il faut éviter les prénoms, majuscule au début + symbole à la fin, et utiliser la double identification (code reçu sur un autre appareil)."]
         ],
-        histoire_univers: [
-          ["Il y a environ combien d'années a eu lieu le Big Bang ?", ["13,7 milliards d'années", "4,5 milliards d'années", "380 000 ans", "100 millions d'années"], 0, "Le Big Bang date d'environ 13,7 milliards d'années."]
+        tech_ia_prompts: [
+          ["Quelles sont les 4 qualités d'un prompt idéal (RACE) ?", ["Rôle - Action - Contexte - Exemple", "Rapidité - Astuce - Couleur - Époque", "Réseau - Adresse - Code - Entrée", "Résultat - Analyse - Calcul - Édition"], 0, "Les 4 qualités d'un prompt idéal sont : Rôle - Action - Contexte - Exemple (RACE)."],
+          ["Qu'est-ce que l'itération lors de l'utilisation d'une IA générative ?", ["Modifier et affiner les prompts jusqu'à obtenir la réponse souhaitée", "Copier la première réponse sans lire", "Saisir des données personnelles", "Débrancher l'ordinateur"], 0, "L'itération consiste à modifier et affiner les prompts jusqu'à obtenir la réponse souhaitée."],
+          ["Quelle mise en garde est notée sur la génération d'image par IA générative ?", ["Elle consomme beaucoup d'énergie et émet des gaz à effet de serre", "Elle n'utilise aucune énergie", "Elle a des émotions", "Elle remplace la réflexion de l'élève"], 0, "La génération d'image par IA générative consomme beaucoup d'énergie et émet des gaz à effet de serre."]
         ],
-        elements_chimiques: [
-          ["Combien d'éléments chimiques sont connus et combien sont naturels ?", ["118 éléments dont 94 naturels", "94 éléments dont 118 naturels", "36 éléments", "200 éléments"], 0, "118 éléments connus, dont 94 naturels sur Terre."]
+        tech_capteurs_robot: [
+          ["Quelle est la différence entre un capteur et un actionneur ?", ["Le capteur acquiert une valeur physique et la transmet sous forme de signal ; l'actionneur reçoit de l'énergie pour produire un phénomène physique", "Ils ont exactement le même rôle", "L'actionneur capte la lumière uniquement", "Le capteur produit de la chaleur"], 0, "Le capteur acquiert une valeur physique et la transmet sous forme de signal ; l'actionneur reçoit de l'énergie pour produire un phénomène physique."],
+          ["Dans l'exemple du système de chauffage (radiateur convecteur), cite un capteur et un actionneur.", ["Capteur : capteur de température ; Actionneur : résistance du chauffage (résistance électrique)", "Capteur : alimentation électrique ; Actionneur : thermomètre", "Les deux sont des résistances", "Aucun des deux n'est cité"], 0, "Dans la leçon : exemple de capteur = capteur de température ; exemple d'actionneur = résistance du chauffage."]
         ],
-        observation_astronomique: [
-          ["Quelle condition vérifie a dans l'écriture scientifique a × 10ⁿ ?", ["1 ≤ a < 10 et n entier", "0 < a < 1", "a > 100", "a = 10"], 0, "1 ≤ a < 10 et n entier."]
+        tech_mbot_actionneurs: [
+          ["Dans le tableau des actionneurs, quel actionneur reçoit une énergie pneumatique ou hydraulique et produit un mouvement rectiligne ?", ["Vérin", "DEL", "pompe à eau", "haut parleur"], 0, "Le vérin reçoit une énergie pneumatique ou hydraulique et produit une énergie mécanique : mouvement rectiligne."],
+          ["Dans le tableau des actionneurs, quel actionneur reçoit de l'énergie électrique pour produire de l'énergie lumineuse ?", ["DEL", "Vérin", "pompe à eau", "haut parleur"], 0, "La DEL reçoit de l'énergie électrique et produit de l'énergie lumineuse."],
+          ["Dans la chaîne d'information du robot mBot (suivi de ligne), que font Acquérir, Traiter et Communiquer ?", ["Acquérir : capteur suiveur de ligne ; Traiter : carte électronique ; Communiquer : LED RVB", "Acquérir : roues ; Traiter : pile ; Communiquer : moteurs", "Uniquement la pile", "Aucune de ces réponses"], 0, "Chaîne d'information du mBot : Acquérir = capteur suiveur de ligne ; Traiter = carte électronique ; Communiquer = LED RVB."],
+          ["Dans la chaîne d'énergie du robot mBot, quel est l'ordre de conversion et de transmission de l'énergie ?", ["Alimenter (pile → électrique) → Distribuer (carte électronique → électrique) → Convertir (moteurs → mécanique) → Transmettre (roues → cinétique)", "Transmettre → Convertir → Distribuer → Alimenter", "Pile → LED RVB → capteur", "Aucun ordre"], 0, "Chaîne d'énergie du mBot : Alimenter (pile, énergie électrique) → Distribuer (carte électronique, énergie électrique) → Convertir (moteurs, énergie mécanique) → Transmettre (roues, énergie cinétique)."]
+        ],
+        emc_constitution_jeu: [
+          ["En quelle année a été adoptée la Constitution de la Ve République, et quelle loi a reconnu la séparation des Églises et de l'État ?", ["Adoptée en 1958 ; loi de séparation des Églises et de l'État en 1905", "Adoptée en 1905 ; loi de séparation en 1958", "Adoptée en 1789 ; loi en 1981", "Adoptée en 1962 ; loi en 2000"], 0, "La Constitution de la Ve République date de 1958 et la loi de séparation des Églises et de l'État date de 1905."],
+          ["Quelle différence fais-tu entre une valeur et un principe dans ta leçon d'EMC ?", ["Valeur = idéal défendu et à faire respecter ; Principe = règle fondamentale guidant l'organisation et le fonctionnement de la République", "Valeur = loi votée par les communes ; Principe = opinion personnelle", "Aucun lien avec la République", "Les deux mots ont exactement le même sens"], 0, "Une valeur est un idéal défendu par la République ; un principe est une règle fondamentale qui guide son organisation et son fonctionnement."],
+          ["Quel exemple de modification récente (2024) est noté dans ta leçon sur l'évolution de la Constitution ?", ["L'intégration du droit à l'avortement en 2024 (après 1962 et 2000)", "La création de la Sécurité sociale", "La suppression des régions", "L'adoption du franc"], 0, "Ta leçon cite 1962 (élection au suffrage universel direct), 2000 (mandat de 5 ans) et 2024 (droit à l'avortement)."]
+        ],
+        emc_pouvoirs_principes: [
+          ["Quels sont les trois pouvoirs séparés mentionnés dans ta leçon ?", ["Exécutif, législatif et judiciaire", "Militaire, religieux et local", "Syndical, médiatique et fiscal", "Municipal, départemental et régional"], 0, "La Constitution définit une séparation entre les pouvoirs exécutif, législatif et judiciaire."],
+          ["Comment est définie une République décentralisée dans ta leçon ?", ["L'État partage certaines compétences avec les collectivités territoriales (communes, départements, régions)", "Toutes les décisions sont prises uniquement à Paris", "Les collectivités territoriales n'existent pas", "Le pouvoir appartient à une seule famille"], 0, "Décentralisée : l'État partage certaines compétences avec les collectivités territoriales (communes, départements, régions)."],
+          ["En quoi consiste le principe social de la République ?", ["Chercher à réduire les inégalités et organiser la solidarité entre les habitants (Sécurité sociale, aides sociales)", "Supprimer toute aide sociale", "Interdire les élections", "Limiter les lois à une seule ville"], 0, "La République sociale cherche à réduire les inégalités et organise la solidarité entre les habitants (Sécurité sociale, aides sociales)."]
+        ],
+        fr_modes_temps_present: [
+          ["Quels sont les deux modes impersonnels notés dans ta leçon ?", ["L'infinitif et le participe", "L'indicatif et le subjonctif", "Le conditionnel et l'impératif", "Le passé composé et l'imparfait"], 0, "Les modes impersonnels (sans pronom personnel) sont l'infinitif et le participe."],
+          ["Comment se forme le gérondif d'après ta fiche ?", ["en + participe passé", "à + futur simple", "de + subjonctif", "sans + imparfait"], 0, "Sur ta fiche est noté : « en + participe passé = gérondif »."],
+          ["Quelle valeur du présent est illustrée par « Je suis en train de faire ce que je dis » ?", ["Actualité, énonciation", "Vérité générale", "Passé simple", "Conditionnel"], 0, "« Je suis en train de faire ce que je dis » illustre l'actualité / l'énonciation."]
+        ],
+        fr_conditionnel_hypothese: [
+          ["Comment se forme le conditionnel présent d'après ta leçon ?", ["Radical du futur simple de l'indicatif + terminaisons de l'imparfait", "Radical du passé composé + terminaisons du présent", "Infinitif + terminaisons du passé simple", "Auxiliaire être + participe passé"], 0, "On additionne le radical du futur simple de l'indicatif et les terminaisons de l'imparfait."],
+          ["Dans une subordonnée introduite par « si », quel mode n'utilise-t-on jamais et quel temps remplace « si j'aurais » ?", ["Jamais le conditionnel ; on utilise l'imparfait de l'indicatif (« si j'avais… »)", "Toujours le subjonctif", "Toujours le futur antérieur", "L'impératif"], 0, "Après « si », on n'emploie jamais le conditionnel : on dit « si j'avais… » (imparfait de l'indicatif)."],
+          ["Quelle structure correspond à l'irréel du passé dans le tableau ?", ["Si + plus-que-parfait de l'indicatif → conditionnel passé", "Si + présent de l'indicatif → futur simple", "Si + imparfait → présent simple", "Si + futur → imparfait"], 0, "Irréel du passé : si + plus-que-parfait de l'indicatif, et conditionnel passé dans la proposition principale."]
+        ],
+        de_verbes_forts: [
+          ["Quel est le prétérit et le parfait de « schreiben » (écrire) ?", ["schrieb / hat geschrieben", "schreibte / hat geschreibt", "schrob / ist geschroben", "schritt / hat geschritten"], 0, "schreiben -> er schreibt / er schrieb / er hat geschrieben (écrire)."],
+          ["Quel est le prétérit et le parfait de « nehmen » (prendre) ?", ["nahm / hat genommen", "nehmte / hat genehmt", "namm / ist genommen", "nannte / hat genannt"], 0, "nehmen -> er nimmt / er nahm / er hat genommen (prendre)."],
+          ["Quel est le prétérit et le parfait de « gehen » (aller) ?", ["ging / ist gegangen", "gehte / hat gegeht", "gang / hat gegungen", "gab / hat gegeben"], 0, "gehen -> er geht / er ging / er ist gegangen (aller)."]
+        ],
+        de_das_passiv: [
+          ["Avec quel auxiliaire se forme le passif en allemand et comment introduit-on l'auteur de l'action ?", ["Auxiliaire « werden » + participe passé à la fin ; complément d'agent avec « von + datif »", "Auxiliaire « haben » + infinitif ; complément avec « für + accusatif »", "Auxiliaire « können » + prétérit ; complément avec « aus + génitif »", "Sans auxiliaire"], 0, "Le passif se forme avec l'auxiliaire « werden » (participe passé à la fin) et l'agent s'introduit par « von + datif »."],
+          ["Comment dit-on « la coccinelle » et « le frigo » dans ton vocabulaire ?", ["der VW-Käfer = la coccinelle / der Kühlschrank = le frigo", "der Kaffeefilter = la coccinelle / die Chipkarte = le frigo", "der Airbag = la coccinelle / der VW-Käfer = le frigo", "Aucune de ces réponses"], 0, "Vok : der VW-Käfer = la coccinelle ; der Kühlschrank = le frigo."]
+        ],
+        de_cause_wettbewerbe: [
+          ["Quelle place occupe le verbe conjugué après « denn » vs après « weil » ?", ["Après « denn » : S + V2 ; après « weil » : verbe rejeté en fin de proposition", "Après « denn » : verbe à la fin ; après « weil » : V2", "Dans les deux cas le verbe est à l'infinitif", "Aucun verbe n'est conjugué"], 0, "« denn » est une conjonction de coordination (+ S + V2) alors que « weil » est une conjonction de subordination (+ verbe à la fin)."],
+          ["Quelle structure suivent les adverbes « deshalb, deswegen, darum » ?", ["Adverbe + V2 (verbe conjugué en 2e position)", "Adverbe + verbe à la fin", "Adverbe + zu + infinitif", "Adverbe + participe passé uniquement"], 0, "Les adverbes « deshalb, deswegen, darum » sont directement suivis du verbe conjugué en 2e position (+ V2)."]
+        ],
+        de_wozu_um_zu: [
+          ["Comment répond-on à une question commençant par « Wozu » (= dans quel but) ?", ["Avec une proposition subordonnée infinitive : « um ... zu + infinitif »", "Avec « denn + S + V2 »", "Avec « von + datif »", "Avec « weil + prétérit »"], 0, "Pour exprimer le but (« Wozu »), on utilise « um ... zu + infinitif »."],
+          ["Où place-t-on « zu » dans un verbe à particule séparable comme « teilnehmen » ou « Rad fahren » ?", ["Entre la particule et le verbe : « teilzunehmen », « Rad zu fahren »", "Avant la particule : « zu teilnehmen »", "Après l'infinitif : « teilnehmen zu »", "On supprime « zu »"], 0, "Dans les verbes à particule séparable, on glisse « zu » entre la particule et le verbe (teilzunehmen / Rad zu fahren)."]
+        ],
+        aires_urbaines_complet: [
+          ["Quelle définition correspond à la périurbanisation ?", ["L'extension de l'urbanisation et de l'influence des villes dans leurs espaces périphériques", "Le départ définitif des habitants vers la montagne", "La création d'un quartier d'affaires uniquement", "La diminution des déplacements quotidiens"], 0, "La périurbanisation est l'extension de l'urbanisation et de l'influence des villes dans leurs espaces périphériques."],
+          ["Qu'appelle-t-on migrations pendulaires ?", ["Les allers-retours quotidiens entre le domicile et le lieu de travail", "Les vacances d'été à la mer", "L'installation définitive à la campagne", "Le déplacement des marchandises par bateau"], 0, "Les migrations pendulaires désignent les allers-retours quotidiens entre le domicile et le lieu de travail."],
+          ["Qu'est-ce que la métropolisation ?", ["La concentration croissante des populations, des activités stratégiques et des fonctions de commandement dans les grandes métropoles", "La disparition des grandes villes", "L'abandon des terres agricoles", "La baisse de la mobilité"], 0, "La métropolisation est la concentration croissante des populations, des activités stratégiques et des fonctions de commandement dans les grandes métropoles."]
+        ],
+        faible_densite_complet: [
+          ["Combien d'habitants par km² comptent souvent les espaces de faible densité ?", ["Moins de 30 habitants par km²", "Plus de 500 habitants par km²", "Entre 200 et 400 habitants par km²", "Plus de 1 000 habitants par km²"], 0, "Les espaces de faible densité comptent souvent moins de 30 habitants par km²."],
+          ["Qu'est-ce qu'une friche et la déprise agricole ?", ["Friche = terrain autrefois utilisé, aujourd'hui abandonné ; déprise agricole = abandon ou diminution de l'activité agricole", "Friche = quartier d'affaires ; déprise agricole = hausse des récoltes", "Friche = grande métropole ; déprise agricole = tourisme vert", "Aucune différence"], 0, "La déprise agricole est l'abandon ou la diminution de l'activité agricole, qui peut laisser des friches (terrains autrefois utilisés, aujourd'hui abandonnés)."],
+          ["Qu'est-ce que l'enclavement et des néoruraux ?", ["Enclavement = difficulté d'accès à un territoire ; néoruraux = habitants venant des villes qui s'installent à la campagne", "Enclavement = zone commerciale ; néoruraux = habitants du centre-ville", "Enclavement = métropole mondiale ; néoruraux = touristes étrangers", "Aucune différence"], 0, "L'enclavement est la difficulté d'accès à un territoire, et les néoruraux sont des habitants venant des villes qui s'installent à la campagne."]
+        ],
+        page1_lt_tueurs: [
+          ["Que fait la quantité de virus quand celle des lymphocytes T augmente sur le graphique ?", ["Elle diminue après avoir atteint un pic les premiers jours (vers le 4e jour)", "Elle augmente sans jamais diminuer", "Elle devient négative", "Elle reste constante"], 0, "La quantité de virus augmente d'abord (pic le 4e jour) puis diminue lorsque les lymphocytes T augmentent."],
+          ["Comment les lymphocytes T tueurs détruisent-ils les cellules infectées par un virus ?", ["Ils entrent en contact direct et envoient des substances chimiques (« baiser de la mort »)", "Ils fabriquent des anticorps en forme de Y", "Ils avalent les bactéries", "Ils diminuent la température"], 0, "Ils entrent en contact direct et tuent la cellule infectée en lui envoyant des substances chimiques : c'est le « baiser de la mort »."]
+        ],
+        page2_schema_bilan: [
+          ["Quelles étapes de la phagocytose figurent sur le schéma bilan ?", ["Adhésion, ingestion, digestion par enzymes digestives et rejet des déchets", "Uniquement la sécrétion d'anticorps", "Uniquement la division cellulaire", "Aucune étape"], 0, "Le schéma bilan rappelle l'adhésion, l'ingestion, la digestion par enzymes digestives et le rejet des déchets."],
+          ["Quel est le rôle des anticorps (en forme de Y) dans le schéma bilan ?", ["Ils réalisent l'agglutination (neutralisation des antigènes des microbes) et favorisent le travail des phagocytes", "Ils détruisent les noyaux des globules rouges", "Ils remplacent les lymphocytes T", "Ils forment une barrière cutanée"], 0, "Les anticorps neutralisent les antigènes par agglutination et favorisent le travail des phagocytes pour arrêter l'infection."]
+        ],
+        page3_lecon3_prevention: [
+          ["Quelle est la définition de l'antisepsie dans la Leçon 3 ?", ["Tuer localement les microorganismes à l'aide de produits antiseptiques pour limiter ou arrêter une infection", "Éliminer et prévenir toute présence de microorganismes dans un lieu ou sur un objet", "Faire une prise de sang", "Avaler des vitamines"], 0, "L'antisepsie consiste à tuer localement les microorganismes à l'aide de produits antiseptiques pour limiter ou arrêter une infection."],
+          ["Quelle est la définition de l'asepsie dans la Leçon 3 ?", ["L'ensemble des mesures pour éliminer et prévenir toute présence de microorganismes dans un lieu ou sur un objet donné", "Tuer uniquement les virus dans le sang", "Un médicament contre la fièvre", "Un type de globule blanc"], 0, "L'asepsie est l'ensemble des mesures pour éliminer et prévenir toute présence de microorganismes dans un lieu ou sur un objet donné."]
+        ],
+        page4_memoire_vaccins: [
+          ["Quand interviennent les lymphocytes B mémoire ?", ["Lors d'un deuxième contact avec le même antigène, permettant la réponse secondaire", "Uniquement avant la naissance", "Seulement lors de la digestion", "Jamais après un vaccin"], 0, "Les lymphocytes B mémoire interviennent lors d'un deuxième contact avec le même antigène et permettent la réponse secondaire."],
+          ["Quel est l'effet des rappels de vaccins ?", ["Stimuler les lymphocytes B mémoire pour un taux d'anticorps très élevé protégeant pendant plusieurs années", "Supprimer tous les globules blancs", "Empêcher toute réaction immunitaire", "Rendre les bactéries plus rapides"], 0, "Les rappels de vaccins stimulent les lymphocytes B mémoire et maintiennent un taux d'anticorps très élevé pendant plusieurs années."]
+        ],
+        page5_lexique: [
+          ["Que désigne le terme « microbiote » dans ton lexique ?", ["Une bactérie hébergée par le corps qui a un rôle bénéfique pour l'organisme", "Un virus dangereux", "Un anticorps en forme de Y", "Un produit désinfectant"], 0, "Dans le lexique, le microbiote est une bactérie hébergée par le corps qui a un rôle bénéfique pour l'organisme."],
+          ["Que signifie « Séropositif » dans ton lexique ?", ["Une personne qui possède des anticorps contre un virus précis, ce qui montre qu'elle a été infectée", "Une personne qui n'a pas de globules blancs", "Une personne vaccinée contre la grippe uniquement", "Un microbe pathogène"], 0, "Séropositif : personne qui possède des anticorps contre un virus précis, ce qui montre qu'elle a été infectée."]
         ]
       };
 
-      const raw = baseBank[subKey] || baseBank.elimination_immunite;
+      const raw = baseBank[subKey] || baseBank.maths_fractions;
       const shuffledPool = [...raw].sort(() => Math.random() - 0.5);
       const list = [];
 
@@ -1491,8 +2431,8 @@
       });
     });
 
-    let currentCoursTheme = "svt";
-    let currentCoursSub = "elimination_immunite";
+    let currentCoursTheme = "maths";
+    let currentCoursSub = "maths_fractions";
 
     function renderCoursCards() {
       const wrap = document.getElementById("cours-theme-cards");
@@ -1526,8 +2466,8 @@
       document.getElementById("cours-content").innerHTML = theme.subthemes[currentCoursSub].html;
     }
 
-    let currentQuizTheme = "svt";
-    let currentQuizSub = "elimination_immunite";
+    let currentQuizTheme = "maths";
+    let currentQuizSub = "maths_fractions";
     let selectedQuizCount = 10;
 
     function renderQuizCards() {
@@ -2180,13 +3120,34 @@
 
     function answerStudentQuestion(qText) {
       const q = qText.toLowerCase();
-      if (q.includes("lymphocyte t") || q.includes("baiser") || q.includes("asepsie") || q.includes("antisepsie") || q.includes("vaccin") || q.includes("sérop")) {
-        return "SVT : les lymphocytes T tueurs détruisent les cellules infectées par un virus en envoyant des substances chimiques (« baiser de la mort »). L'antisepsie tue localement les microbes (antiseptique), l'asepsie prévient toute présence de microbes, et les rappels vaccinaux stimulent les lymphocytes B mémoire.";
+      if (q.includes("big bang") || q.includes("univers") || q.includes("planète") || q.includes("planete") || q.includes("atome") || q.includes("molécule") || q.includes("molecule") || q.includes("isotope") || q.includes("mendeleïev") || q.includes("mendeleiev") || q.includes("nucléosynthèse") || q.includes("nucleosynthese") || q.includes("proton") || q.includes("neutron") || q.includes("électron") || q.includes("electron") || q.includes("physique") || q.includes("chimie") || q.includes("terre rare")) {
+        return "Sciences Physiques : Univers né il y a ~13,7 milliards d'années (Big Bang), 8 planètes (Mercure, Vénus, Terre, Mars, Jupiter, Saturne, Uranus, Neptune), fond diffus cosmologique à 380 000 ans, énergie noire et matière noire (~95 %). Éléments chimiques : 118 connus (94 naturels), Mendeleïev ; nucléosynthèse primordiale, stellaire (jusqu'au fer) et explosive (supernovae). Atome : noyau (protons + neutrons) et électrons, structure lacunaire (10⁵ fois plus grand que le noyau) ; notation A (nucléons) et Z (protons) ; isotopes = même Z, nombre de neutrons différent.";
       }
-      if (q.includes("ph") || q.includes("acide") || q.includes("basique") || q.includes("neutre") || q.includes("oh") || q.includes("h+")) {
-        return "Sciences Physiques (pH) : pH de 0 à 14 sans unité. pH < 7 = acide (plus d'ions H⁺ que OH⁻), pH = 7 = neutre, pH > 7 = basique (plus d'ions OH⁻ que H⁺).";
+      if (q.includes("cyberspace") || q.includes("phishing") || q.includes("hameçonnage") || q.includes("malware") || q.includes("cookie") || q.includes("prompt") || q.includes("race") || q.includes("itération") || q.includes("capteur") || q.includes("actionneur") || q.includes("vérin") || q.includes("del") || q.includes("mbot") || q.includes("suiveur") || q.includes("chaîne") || q.includes("chaine") || q.includes("techno")) {
+        return "Technologie : Cyberspace = couches matérielle, logique/logicielle (TCP/IP, malwares) et informationnelle (contenus, phishing). Cookies = publicité ciblée ; mots de passe + double identification. IA générative : prompt idéal = RACE + itération. Actionneurs : vérin (pneumatique/hydraulique → mécanique rectiligne), DEL (électrique → lumineuse), pompe à eau (eau → air), haut-parleur (pile → son). Robot mBot (suivi de ligne) : Acquérir (capteur suiveur de ligne), Traiter (carte électronique), Communiquer (LED RVB) ; Alimenter (pile → électrique), Distribuer (carte électronique → électrique), Convertir (moteurs → mécanique), Transmettre (roues → cinétique).";
       }
-      return `Bonne question sur « ${qText} » ! Consulte l'onglet Leçons ou lance un quiz plein écran.`;
+      if (q.includes("pythagore") || q.includes("thalès") || q.includes("thales") || q.includes("agrandissement") || q.includes("réduction") || q.includes("reduction") || q.includes("parallèle") || q.includes("parallele") || q.includes("perpendiculaire")) {
+        return "Maths (Géométrie) : Pythagore sert à calculer une longueur dans un triangle rectangle (hypoténuse² = somme des carrés des deux autres côtés) et sa réciproque montre qu'un triangle est rectangle. Deux droites // ou ⊥ à une même droite ont des propriétés précises. Agrandissement/réduction : longueurs multipliées par k > 0 (rapport 4 pour le grand carré, 0,5 pour la réduction). Thalès : (BM) et (CN) sécantes en A avec (BC) // (MN) → AM/AB = AN/AC = MN/BC.";
+      }
+      if (q.includes("fraction") || q.includes("fonction") || q.includes("image") || q.includes("antécédent") || q.includes("puissance") || q.includes("scientifique") || q.includes("math") || q.includes("inverse") || q.includes("cinétique")) {
+        return "Maths : pour additionner/soustraire des fractions, on réduit au même dénominateur ; diviser revient à multiplier par l'inverse ; priorités : parenthèses/crochets → puissances → × et ÷ → + et −. Fonction : f(x) = image de x. Puissances (a ≠ 0) : a⁻ⁿ = 1/aⁿ, aᵐ × aⁿ = a^(m+n), aᵐ/aⁿ = a^(m−n), (aᵐ)ⁿ = a^(m×n), (a×b)ⁿ = aⁿ×bⁿ. Notation scientifique : a × 10^n avec a entre 1 et 10 (10 exclu).";
+      }
+      if (q.includes("constitution") || q.includes("1958") || q.includes("1905") || q.includes("emc") || q.includes("laïc") || q.includes("pouvoir") || q.includes("république") || q.includes("démocrat") || q.includes("décentral") || q.includes("avortement")) {
+        return "EMC : la Constitution de la Ve République a été adoptée en 1958 (modifiée à 25 reprises, ex. 1962, 2000, 2024). La loi de séparation des Églises et de l'État date de 1905. Les pouvoirs exécutif, législatif et judiciaire sont séparés, et la République est indivisible, laïque, démocratique, sociale, décentralisée, attachée à l'égalité femmes-hommes et au développement durable.";
+      }
+      if (q.includes("conditionnel") || q.includes("hypoth") || q.includes("présent") || q.includes("subjonctif") || q.includes("impératif") || q.includes("indicatif") || q.includes("français") || q.includes("gérondif")) {
+        return "Français : les modes personnels se conjuguent (indicatif, subjonctif, conditionnel, impératif) ; les modes impersonnels sont l'infinitif et le participe. Le conditionnel présent = radical du futur + terminaisons de l'imparfait ; le conditionnel passé = auxiliaire + participe passé. Après « si », jamais de conditionnel (ex. « si j'avais… »).";
+      }
+      if (q.includes("passiv") || q.includes("werden") || q.includes("denn") || q.includes("weil") || q.includes("wozu") || q.includes("um") || q.includes("verbe") || q.includes("allemand") || q.includes("deshalb")) {
+        return "Allemand : le passif se forme avec « werden » + participe passé à la fin (agent : « von + datif »). Pour la cause : « denn » + S + V2, « weil » + verbe à la fin, « deshalb/deswegen/darum » + V2. Pour le but (« Wozu ») : « um ... zu + infinitif » (avec « zu » entre la particule et le verbe pour les séparables, ex. teilzunehmen).";
+      }
+      if (q.includes("aire") || q.includes("aav") || q.includes("périurban") || q.includes("métropol") || q.includes("corrèze") || q.includes("néorur") || q.includes("déprise") || q.includes("friche") || q.includes("enclave")) {
+        return "Géographie : en 2023, 93,5 % des Français vivent dans une AAV. La périurbanisation étend l'influence des villes vers les espaces périphériques ; la métropolisation concentre population et activités stratégiques. En Corrèze / espaces de faible densité (< 30 hab./km²), on observe des défis (raréfaction des services de proximité, déprise agricole, friches, enclavement, vieillissement) et des dynamiques (néoruraux, tourisme vert, France services).";
+      }
+      if (q.includes("lymphocyte") || q.includes("baiser") || q.includes("asepsie") || q.includes("antisepsie") || q.includes("vaccin") || q.includes("sérop") || q.includes("microbe")) {
+        return "SVT : les lymphocytes T tueurs détruisent les cellules infectées par un virus par contact et envoi de substances chimiques (« baiser de la mort »). L'antisepsie tue localement avec un antiseptique, l'asepsie prévient toute présence de microbes, et les rappels vaccinaux stimulent les lymphocytes B mémoire.";
+      }
+      return `Bonne question sur « ${qText} » ! Consulte l'onglet Leçons (Maths, Sciences Physiques, Technologie, EMC, Français, Allemand, Géographie, SVT) ou lance un quiz plein écran.`;
     }
 
     qaForm.addEventListener("submit", (e) => {
